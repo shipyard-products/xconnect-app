@@ -81,7 +81,14 @@ class AppLocalizations {
       'vpnPrivacyDisclosureContinue': 'Continue to connect',
       'usageMonthly': 'Month to date / allowance',
       'usageLoading': 'Loading…',
-      'usageUnavailable': 'Usage unavailable',
+      'usageUnavailable': 'Usage and allowance unavailable',
+      'usageUnavailableHint':
+          'This may be caused by a network hiccup, an expired session, or a paused subscription. Self-hosted configs are unaffected.',
+      'usageRetry': 'Retry',
+      'subscriptionPausedBadge': 'Paused',
+      'quotaPausedBadge': 'Quota reached',
+      'usagePausedTitle': 'No active subscription — hosted traffic paused',
+      'usageHistoricalPrefix': 'Cumulative usage',
       'usageServerSource':
           'Usage and allowance are synced from your workspace server.',
       'trialCardTitle': 'Trial / Allowance',
@@ -128,7 +135,7 @@ class AppLocalizations {
           'The account session has expired or was revoked. Saved connection configurations are kept. Sign in again to resume sync.',
       'connectorSignInAgain': 'Sign in again',
       'connectorSyncTemporarilyUnavailable':
-          'Real-time workspace sync unavailable',
+          'Real-time workspace sync temporarily unavailable',
       'connectorIntro':
           'Workspace sync is optional. Signing in sends your email or username and credentials to the workspace you select for authentication, node sync and quota checks. We use subscription data only to provide network acceleration and do not share it with third parties.',
       'selfHostedConnector': 'Self-Hosted Connector',
@@ -609,9 +616,9 @@ class AppLocalizations {
       'renewBrowser':
           'Your account subscription has expired, so real-time sync is unavailable. Confirm or restore an active subscription, then sync your connections.',
       'syncUnavailablePlanHint':
-          'Retry sync. If your plan has expired, renew it in the subscription panel and sync again.',
+          'Unable to sync managed nodes right now. Saved local configs are unaffected. Retry sync or check your subscription status to renew.',
       'syncUnavailableBrowserHint':
-          'Retry sync. Effective subscription status is synced from the workspace server; if you subscribed in-app, you can also check or restore purchases on the Account page.',
+          'Unable to sync managed nodes right now. Saved local configs are unaffected. If your subscription ended or is paused, check status or restore purchases on the Account page and retry sync.',
       'accountUnavailableTitle': 'Traffic allowance unavailable',
       'accountUnavailablePanelDesc':
           'Your workspace service is currently unavailable because your traffic allowance is exhausted or paused. Visit the subscription panel to check or manage your plan.',
@@ -854,7 +861,13 @@ curl -I --proxy socks5h://127.0.0.1:1080 --max-time 15 https://grok.com''',
       'vpnPrivacyDisclosureContinue': '继续连接',
       'usageMonthly': '本月用量 / 额度',
       'usageLoading': '正在加载…',
-      'usageUnavailable': '暂时无法获取用量',
+      'usageUnavailable': '本月用量与额度暂时无法同步',
+      'usageUnavailableHint': '可能是网络波动、登录会话已过期或当前订阅已暂停，本地自建配置不受影响。',
+      'usageRetry': '重试获取',
+      'subscriptionPausedBadge': '已暂停',
+      'quotaPausedBadge': '额度已用尽',
+      'usagePausedTitle': '当前无生效订阅，托管流量已暂停',
+      'usageHistoricalPrefix': '历史累计用量',
       'usageServerSource': '用量与额度由你的工作区服务端同步。',
       'trialCardTitle': '试用期 / 额度',
       'oneTimeTrialCardTitle': '一次性体验额度',
@@ -888,7 +901,7 @@ curl -I --proxy socks5h://127.0.0.1:1080 --max-time 15 https://grok.com''',
       'connectorAuthenticationRequired': '连接器认证失败，已保留登录和连接缓存。请重试同步。',
       'connectorSessionExpired': '账号会话已失效。已保存的连接配置会保留，请重新登录以恢复同步。',
       'connectorSignInAgain': '重新登录',
-      'connectorSyncTemporarilyUnavailable': '实时同步区不可用',
+      'connectorSyncTemporarilyUnavailable': '工作区实时同步暂不可用',
       'connectorIntro':
           '工作区同步为可选功能。登录时，所选工作区会接收邮箱或用户名及登录凭据，用于身份验证、同步节点和查询配额。我们仅使用订阅数据提供网络加速服务，不向第三方提供订阅数据。',
       'selfHostedConnector': '自托管连接器',
@@ -1295,9 +1308,10 @@ curl -I --proxy socks5h://127.0.0.1:1080 --max-time 15 https://grok.com''',
       'renewPlan': '前往续订',
       'renewHelp': '订阅到期后，实时同步暂不可用。请续订后在连接器中重新同步节点。',
       'renewBrowser': '当前账号订阅已到期，实时同步暂不可用。请确认或恢复有效订阅后重新同步连接。',
-      'syncUnavailablePlanHint': '请重试同步。如订阅已到期，请前往订阅管理续订后重新同步。',
+      'syncUnavailablePlanHint':
+          '暂时无法从服务端同步托管节点，本地已保存配置不受影响。请检查网络后重试同步；若订阅已到期，请前往订阅管理续订后再同步。',
       'syncUnavailableBrowserHint':
-          '请重试同步。最终订阅与授权状态以服务端同步为准；如为应用内订阅，也可在「账号」页面查看或恢复购买。',
+          '暂时无法从服务端同步托管节点，本地已保存配置不受影响。若当前订阅已到期或额度已暂停，请在「账号」页核对订阅状态、恢复购买后重试同步。',
       'accountUnavailableTitle': '流量额度不可用',
       'accountUnavailablePanelDesc':
           '由于流量额度已用尽或暂停，工作区服务暂不可用。请前往订阅管理页面查看或处理您的订阅状态。',

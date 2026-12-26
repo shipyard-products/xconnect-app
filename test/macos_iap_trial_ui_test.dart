@@ -434,6 +434,71 @@ void main() {
     );
   });
 
+  testWidgets('TrialCountdownCard renders paused subscription cleanly without external link',
+      (tester) async {
+    final summary = AccountUsageSummary.fromJson({
+      'accountUuid': 'u-paused',
+      'totalBytes': 1273598173,
+      'usedBytes': 0,
+      'includedQuotaBytes': 0,
+      'networkAccessState': 'paused',
+      'networkAccessReason': 'subscription_required',
+      'currentPlan': {
+        'planId': 'PAUSED',
+        'unlimited': false,
+      },
+    });
+    expect(summary.isSubscriptionPaused, isTrue);
+    expect(summary.isQuotaPaused, isFalse);
+
+    await tester.pumpWidget(
+      wrap(
+        TrialCountdownCard(
+          summary: summary,
+          usedBytes: 0,
+          showExternalAction: false,
+          onManageOrSubscribe: () {},
+          onImportSelfHosted: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('已暂停'), findsOneWidget);
+    expect(find.text('当前无生效订阅，托管流量已暂停'), findsOneWidget);
+    expect(find.textContaining('历史累计用量:'), findsOneWidget);
+    expect(find.text('开通订阅后恢复托管配置与流量额度；自建配置不受影响，仍可免费使用。'), findsOneWidget);
+    expect(find.byIcon(Icons.open_in_new), findsNothing);
+    expect(find.byIcon(Icons.add_link_rounded), findsOneWidget);
+  });
+
+  testWidgets('TrialCountdownCard error state shows hint and invokes onRetry',
+      (tester) async {
+    var retried = 0;
+    await tester.pumpWidget(
+      wrap(
+        TrialCountdownCard(
+          summary: null,
+          usedBytes: 0,
+          hasError: true,
+          onRetry: () => retried++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('本月用量与额度暂时无法同步'), findsOneWidget);
+    expect(
+      find.text('可能是网络波动、登录会话已过期或当前订阅已暂停，本地自建配置不受影响。'),
+      findsOneWidget,
+    );
+    final retryButton = find.text('重试获取');
+    expect(retryButton, findsOneWidget);
+    await tester.tap(retryButton);
+    await tester.pump();
+    expect(retried, 1);
+  });
+
   test('third-party OAuth buttons default to disabled experimental flag', () {
     expect(GlobalState.experimentalOAuthEnabled.value, isFalse);
   });
