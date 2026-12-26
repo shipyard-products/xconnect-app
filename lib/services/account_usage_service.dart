@@ -83,6 +83,8 @@ class AccountUsageSummary {
     this.includedQuotaBytes,
     this.unlimited = false,
     this.networkAccessState,
+    this.networkAccessReason,
+    this.planId,
     this.periodStart,
     this.periodEnd,
     this.isOneTimeTrial = false,
@@ -90,6 +92,14 @@ class AccountUsageSummary {
     this.sandboxTrial,
     this.serverTimeOffset = Duration.zero,
   });
+
+  static const Set<String> _subscriptionPausedReasons = {
+    'subscription_required',
+    'subscription_expired',
+    'plan_expired',
+    'no_active_subscription',
+    'subscription_inactive',
+  };
 
   final String accountUuid;
   final int totalBytes;
@@ -99,6 +109,8 @@ class AccountUsageSummary {
   final int? includedQuotaBytes;
   final bool unlimited;
   final String? networkAccessState;
+  final String? networkAccessReason;
+  final String? planId;
   final DateTime? periodStart;
   final DateTime? periodEnd;
   final bool isOneTimeTrial;
@@ -109,6 +121,21 @@ class AccountUsageSummary {
   bool get isSandboxTrial {
     final rule = (pricingRuleVersion ?? '').trim().toLowerCase();
     return rule.startsWith('sandbox_trial:') || sandboxTrial != null;
+  }
+
+  bool get isQuotaPaused =>
+      !unlimited &&
+      (networkAccessState ?? '').trim().toLowerCase() == 'paused' &&
+      (networkAccessReason ?? '').trim().toLowerCase() == 'quota_exhausted';
+
+  bool get isSubscriptionPaused {
+    if (unlimited) return false;
+    final state = (networkAccessState ?? '').trim().toLowerCase();
+    final plan = (planId ?? '').trim().toUpperCase();
+    if (state != 'paused' && plan != 'PAUSED') return false;
+    final reason = (networkAccessReason ?? '').trim().toLowerCase();
+    if (_subscriptionPausedReasons.contains(reason)) return true;
+    return reason.isEmpty && (includedQuotaBytes ?? 0) <= 0 && !isQuotaPaused;
   }
 
   bool get usesDecimalGB =>
@@ -127,6 +154,7 @@ class AccountUsageSummary {
     final pricingRule = profile is Map
         ? profile['pricingRuleVersion'] as String?
         : null;
+    final planId = currentPlan is Map ? currentPlan['planId'] as String? : null;
     return AccountUsageSummary(
       accountUuid: json['accountUuid'] as String? ?? '',
       totalBytes: (json['totalBytes'] as num?)?.toInt() ?? 0,
@@ -139,6 +167,8 @@ class AccountUsageSummary {
       unlimited: json['temporaryUnlimited'] == true ||
           (currentPlan is Map && currentPlan['unlimited'] == true),
       networkAccessState: json['networkAccessState'] as String?,
+      networkAccessReason: json['networkAccessReason'] as String?,
+      planId: planId,
       periodStart: DateTime.tryParse(json['periodStart'] as String? ?? '')?.toUtc(),
       periodEnd: DateTime.tryParse(json['periodEnd'] as String? ?? '')?.toUtc(),
       isOneTimeTrial: json['isOneTimeTrial'] == true,

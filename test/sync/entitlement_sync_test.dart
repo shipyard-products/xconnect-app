@@ -61,6 +61,94 @@ void main() {
     expect(result.message, 'subscriptionExpired');
   });
 
+  test('allowed=false without reason classifies paused subscription via usage summary',
+      () async {
+    final customFile = File('${support.path}/paused-sub.json');
+    await customFile.writeAsString('{"custom":true}');
+    VpnConfig.addNode(
+      VpnNode(
+        name: 'LocalCustom',
+        countryCode: 'CUSTOM',
+        configPath: customFile.path,
+        serviceName: 'custom.import',
+      ),
+    );
+    await VpnConfig.saveToFile();
+
+    sync.client = MockClient((request) async {
+      if (request.url.path.endsWith('/network-access')) {
+        return http.Response(
+          jsonEncode({
+            'accountId': 'account-a',
+            'mode': 'personal',
+            'allowed': false,
+          }),
+          200,
+        );
+      }
+      if (request.url.path.endsWith('/account/usage/summary')) {
+        return http.Response(
+          jsonEncode({
+            'accountUuid': 'account-a',
+            'networkAccessState': 'paused',
+            'networkAccessReason': 'subscription_required',
+          }),
+          200,
+        );
+      }
+      return http.Response('', 404);
+    });
+
+    final result = await sync.syncNow();
+    expect(result.success, isFalse);
+    expect(result.message, 'subscriptionExpired');
+    expect(await customFile.exists(), isTrue);
+  });
+
+  test('allowed=false without reason classifies quota exhaustion via usage summary',
+      () async {
+    final customFile = File('${support.path}/paused-quota.json');
+    await customFile.writeAsString('{"custom":true}');
+    VpnConfig.addNode(
+      VpnNode(
+        name: 'LocalQuota',
+        countryCode: 'CUSTOM',
+        configPath: customFile.path,
+        serviceName: 'custom.import',
+      ),
+    );
+    await VpnConfig.saveToFile();
+
+    sync.client = MockClient((request) async {
+      if (request.url.path.endsWith('/network-access')) {
+        return http.Response(
+          jsonEncode({
+            'accountId': 'account-a',
+            'mode': 'personal',
+            'allowed': false,
+          }),
+          200,
+        );
+      }
+      if (request.url.path.endsWith('/account/usage/summary')) {
+        return http.Response(
+          jsonEncode({
+            'accountUuid': 'account-a',
+            'networkAccessState': 'paused',
+            'networkAccessReason': 'quota_exhausted',
+          }),
+          200,
+        );
+      }
+      return http.Response('', 404);
+    });
+
+    final result = await sync.syncNow();
+    expect(result.success, isFalse);
+    expect(result.message, 'quotaPaused');
+    expect(await customFile.exists(), isTrue);
+  });
+
   for (final kind in ['free', 'plus', 'team']) {
     test('$kind sync preserves and prioritizes custom imports', () async {
       final customFile = File('${support.path}/custom.json');

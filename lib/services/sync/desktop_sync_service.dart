@@ -213,6 +213,20 @@ class DesktopSyncService {
           throw const FormatException('Invalid network access');
         }
         if (access['allowed'] == false) {
+          final usageStop = await _classifyDeniedAccessFromUsage(
+            session,
+            headers,
+            generation,
+          );
+          if (generation != session.generation) {
+            return const DesktopSyncResult(
+              success: false,
+              message: 'Session changed',
+            );
+          }
+          if (usageStop != null) {
+            return await _stopManagedAccess(usageStop, generation);
+          }
           // A denial without an explicit enforcement reason is not authority
           // to withdraw cached configurations.
           final reason = access['reason'];
@@ -646,6 +660,7 @@ class DesktopSyncService {
         'expired',
         'no_active_subscription',
         'subscription_inactive',
+        'subscription_required',
       ].contains(code)) {
         return 'subscriptionExpired';
       }
@@ -654,6 +669,43 @@ class DesktopSyncService {
       }
     } catch (_) {
       // Malformed responses and free-form text are never deletion authority.
+    }
+    return null;
+  }
+
+  Future<String?> _classifyDeniedAccessFromUsage(
+    SessionManager session,
+    Map<String, String> headers,
+    int generation,
+  ) async {
+    try {
+      final response = await client
+          .get(
+            session.buildEndpoint('/api/account/usage/summary'),
+            headers: headers,
+          )
+          .timeout(const Duration(seconds: 10));
+      if (generation != session.generation || response.statusCode != 200) {
+        return null;
+      }
+      final body = jsonDecode(response.body);
+      if (body is! Map) return null;
+      if (body['networkAccessState'] != 'paused') return null;
+      final reason = body['networkAccessReason'];
+      if (reason == 'quota_exhausted') return 'quotaPaused';
+      if (const [
+        'subscription_required',
+        'subscription_expired',
+        'plan_expired',
+        'account_expired',
+        'expired',
+        'no_active_subscription',
+        'subscription_inactive',
+      ].contains(reason)) {
+        return 'subscriptionExpired';
+      }
+    } catch (_) {
+      // Keep generic fallback when usage classification cannot be read.
     }
     return null;
   }

@@ -19,6 +19,7 @@ class TrialCountdownCard extends StatefulWidget {
     this.hasError = false,
     this.onManageOrSubscribe,
     this.onImportSelfHosted,
+    this.onRetry,
     this.showExternalAction = false,
     this.nowOverride,
     this.collapsible = false,
@@ -30,6 +31,7 @@ class TrialCountdownCard extends StatefulWidget {
   final bool hasError;
   final VoidCallback? onManageOrSubscribe;
   final VoidCallback? onImportSelfHosted;
+  final VoidCallback? onRetry;
   final bool showExternalAction;
   final DateTime? nowOverride;
   final bool collapsible;
@@ -93,9 +95,29 @@ class _TrialCountdownCardState extends State<TrialCountdownCard> {
       return _shell(
         context,
         title: l10n.get('usageMonthly'),
-        body: Text(
-          l10n.get('usageUnavailable'),
-          style: Theme.of(context).textTheme.titleMedium,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.get('usageUnavailable'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.get('usageUnavailableHint'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: xc.mutedText,
+                  ),
+            ),
+            if (widget.onRetry != null) ...[
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: widget.onRetry,
+                icon: const Icon(Icons.refresh_rounded, size: 16),
+                label: Text(l10n.get('usageRetry')),
+              ),
+            ],
+          ],
         ),
         footnote: l10n.get('usageServerSource'),
       );
@@ -202,12 +224,76 @@ class _TrialCountdownCardState extends State<TrialCountdownCard> {
       );
     }
 
-    // 2. Formal paid subscription or legacy one-time quota
+    // 2. Paused / no active subscription
+    final decimal = s.usesDecimalGB;
+    if (s.isSubscriptionPaused) {
+      return _shell(
+        context,
+        title: l10n.get('usageMonthly'),
+        badge: _Badge(
+          text: l10n.get('subscriptionPausedBadge'),
+          color: xc.warning,
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.get('usagePausedTitle'),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            if (s.totalBytes > 0) ...[
+              const SizedBox(height: 6),
+              Text(
+                '${l10n.get('usageHistoricalPrefix')}: ${formatQuotaBytes(s.totalBytes, decimal: decimal)}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: xc.mutedText,
+                    ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              l10n.get('trialSelfHostedFreeNote'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: xc.mutedText,
+                  ),
+            ),
+            if (widget.onImportSelfHosted != null ||
+                (widget.showExternalAction &&
+                    widget.onManageOrSubscribe != null)) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (widget.showExternalAction &&
+                      widget.onManageOrSubscribe != null)
+                    TextButton.icon(
+                      onPressed: widget.onManageOrSubscribe,
+                      icon: const Icon(Icons.open_in_new, size: 16),
+                      label: Text(l10n.get('accountOpenSubscriptionPanel')),
+                    ),
+                  if (widget.onImportSelfHosted != null)
+                    TextButton.icon(
+                      onPressed: widget.onImportSelfHosted,
+                      icon: const Icon(Icons.add_link_rounded, size: 16),
+                      label: Text(l10n.get('onboardingImportConfig')),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+        footnote: l10n.get('usageServerSource'),
+      );
+    }
+
+    // 3. Formal paid subscription or legacy one-time quota
     final quota = s.includedQuotaBytes;
     final used = widget.usedBytes;
     final exhausted =
         quota != null && quota > 0 && used >= quota && !s.unlimited;
-    final decimal = s.usesDecimalGB;
     final valueText = '${formatQuotaBytes(used, decimal: decimal)} / '
         '${quota == null ? '—' : formatQuotaBytes(quota, decimal: decimal)}';
 
@@ -250,7 +336,12 @@ class _TrialCountdownCardState extends State<TrialCountdownCard> {
                   : l10n.get('trialBadgeActive'),
               color: trialOrExhausted ? xc.warning : xc.brand,
             )
-          : null,
+          : s.isQuotaPaused
+              ? _Badge(
+                  text: l10n.get('quotaPausedBadge'),
+                  color: xc.warning,
+                )
+              : null,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

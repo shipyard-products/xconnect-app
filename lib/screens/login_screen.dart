@@ -175,6 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ? () => unawaited(SubscriptionGuidance.openPanel())
                   : null,
               onImportSelfHosted: widget.onImport,
+              onRetry: _refreshUsage,
             ),
             if (trialExpired || quotaExhausted) ...[
               const SizedBox(height: 12),
