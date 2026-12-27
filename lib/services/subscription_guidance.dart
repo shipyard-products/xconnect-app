@@ -15,10 +15,9 @@ enum StoreChannel {
 class SubscriptionGuidance {
   SubscriptionGuidance._();
 
-  static final Uri panelUri =
-      Uri.https('xconnect.svc.plus', '/panel/subscription');
+  static final Uri panelUri = Uri.https('xconnect.svc.plus', '/panel');
 
-  static const String panelUrl = 'https://xconnect.svc.plus/panel/subscription';
+  static const String panelUrl = 'https://xconnect.svc.plus/panel';
 
   static const bool _appleIapEnabled = bool.fromEnvironment(
     'XCONNECT_APPLE_IAP_ENABLED',

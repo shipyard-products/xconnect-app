@@ -9,11 +9,11 @@ void main() {
   test('SubscriptionGuidance exposes canonical panel URI', () {
     expect(
       SubscriptionGuidance.panelUri.toString(),
-      'https://xconnect.svc.plus/panel/subscription',
+      'https://xconnect.svc.plus/panel',
     );
     expect(
       SubscriptionGuidance.panelUrl,
-      'https://xconnect.svc.plus/panel/subscription',
+      'https://xconnect.svc.plus/panel',
     );
   });
 
@@ -140,7 +140,13 @@ void main() {
         expect(value, isNotEmpty, reason: '${locale.languageCode}.$key');
         expect(
           value,
-          isNot(contains('xconnect.svc.plus/panel/subscription')),
+          isNot(contains('/panel/subscription')),
+          reason:
+              '${locale.languageCode}.$key must not contain /panel/subscription',
+        );
+        expect(
+          value,
+          isNot(contains('xconnect.svc.plus/panel')),
           reason: '${locale.languageCode}.$key must not contain web panel URL',
         );
         expect(
