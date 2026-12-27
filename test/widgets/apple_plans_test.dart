@@ -250,7 +250,7 @@ void main() {
         client: _mockAppleBackend([]),
         onSynced: () => fail('foreign transaction must not sync'))));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Apple 交易信息'), findsOneWidget);
+    expect(find.textContaining('Apple 交易信息'), findsNothing);
     await tester.tap(find.text('PRO-MONTHLY-V2'));
     await tester.pumpAndSettle();
     expect(find.textContaining('立即订阅'), findsNothing);

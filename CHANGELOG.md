@@ -1,5 +1,9 @@
 # Unreleased
 
+## 1.2.1+50
+
+- Remove the verbose in-app `appleDataUse` paragraph from the subscription card while retaining the pre-connect VPN data-use consent dialog, Guideline 3.1.2(c) renewal disclosures, and App Review Information notes.
+
 ## 1.2.1+49
 
 - Explain VPN and purchase data use before plan selection. Prevent switching another account’s Apple subscription, recheck entitlement ownership at checkout, and retain restore and management actions (#425).
