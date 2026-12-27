@@ -1,5 +1,10 @@
 # Unreleased
 
+## 1.2.1+54
+
+- Fix invalid Apple Privacy Manifest reason code (`E100.1` → `E174.1` for `NSPrivacyAccessedAPICategoryDiskSpace`) in `ios/Runner/PrivacyInfo.xcprivacy` and `macos/Runner/PrivacyInfo.xcprivacy` that triggered iOS App Store `Invalid Binary` on `1.2.1 (53)`.
+- Add `1C8F.1` (App Group `UserDefaults`), `NSPrivacyTrackingDomains`, `35F9.1` on macOS (`libxray_bridge.dylib` imports `mach_absolute_time`), and align `NSPrivacyCollectedDataTypes` across iOS and macOS privacy manifests.
+
 ## 1.2.1+53
 
 - Sync the pre-purchase StoreKit 2 cross-account ownership guard on macOS so checkout checks entitlement ownership before initiating an Apple In-App Purchase (`8a66fef`, #430).
