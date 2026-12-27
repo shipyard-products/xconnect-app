@@ -204,6 +204,77 @@ void main() {
   });
 
   testWidgets(
+      'foreign subscription prevents switching any tier but allows restore',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'session.baseUrl': SessionManager.defaultWorkspaceEndpoint,
+      'session.token': 'test-token',
+      'session.username': 'tester@example.com',
+    });
+    await SessionManager.instance.init();
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final calls = <String>[];
+    var foreign = true;
+    messenger.setMockMethodCallHandler(AppleStore.channel, (call) async {
+      calls.add(call.method);
+      switch (call.method) {
+        case 'storefront':
+          return 'USA';
+        case 'unfinished':
+          return [];
+        case 'products':
+          return [
+            for (final id in AppleStore.plans.keys)
+              {
+                'id': id,
+                'name': AppleStore.plans[id],
+                'price': r'$5.99',
+                'active': 'false',
+                'foreignBound': '${foreign && id == _plusProductId}'
+              }
+          ];
+        case 'restore':
+          return 'accountMismatch';
+        case 'purchase':
+          return 'cancelled';
+      }
+      return null;
+    });
+    addTearDown(() async {
+      messenger.setMockMethodCallHandler(AppleStore.channel, null);
+      SharedPreferences.setMockInitialValues({});
+      await SessionManager.instance.init();
+    });
+    await tester.pumpWidget(_wrap(ApplePlans(
+        client: _mockAppleBackend([]),
+        onSynced: () => fail('foreign transaction must not sync'))));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Apple 交易信息'), findsOneWidget);
+    await tester.tap(find.text('PRO-MONTHLY-V2'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('立即订阅'), findsNothing);
+    expect(find.textContaining('已绑定到其他'), findsOneWidget);
+    await tester.ensureVisible(find.text('恢复购买'));
+    await tester.tap(find.text('恢复购买'));
+    await tester.pumpAndSettle();
+    expect(calls, contains('restore'));
+    expect(calls, isNot(contains('purchase')));
+    expect(find.textContaining('已绑定到其他'), findsOneWidget);
+    foreign = false;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('已绑定到其他'), findsNothing);
+    final subscribe = find.textContaining('立即订阅');
+    await tester.ensureVisible(subscribe);
+    await tester.tap(subscribe);
+    await tester.pumpAndSettle();
+    expect(calls.where((c) => c == 'purchase'), hasLength(1));
+    expect(find.textContaining('已取消'), findsOneWidget);
+  });
+
+  testWidgets(
       'Allowed storefront (USA) loads products and enables purchase alongside unfinished sync',
       (tester) async {
     SharedPreferences.setMockInitialValues({
@@ -403,10 +474,12 @@ void main() {
     expect(badgeText.style?.color, XConnectColors.dark.onInk);
 
     final badgeContainer = tester.widget<Container>(
-      find.ancestor(
-        of: find.text('推荐'),
-        matching: find.byType(Container),
-      ).first,
+      find
+          .ancestor(
+            of: find.text('推荐'),
+            matching: find.byType(Container),
+          )
+          .first,
     );
     final decoration = badgeContainer.decoration as BoxDecoration;
     expect(decoration.color, XConnectColors.dark.ink);
