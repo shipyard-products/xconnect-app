@@ -54,6 +54,18 @@ class SettingsCategoryCard extends StatelessWidget {
           const Color(0xFFFFA2AB),
           'settingsCardNotifications',
         ),
+      SettingsTabId.experimental => (
+          Icons.science_outlined,
+          const Color(0xFF0F766E),
+          const Color(0xFF5EEAD4),
+          'settingsCardExperimental',
+        ),
+      SettingsTabId.about => (
+          Icons.info_outline,
+          const Color(0xFF5B6472),
+          const Color(0xFFB8C2D1),
+          'settingsCardAbout',
+        ),
       _ => throw ArgumentError.value(id),
     };
     final theme = Theme.of(context);

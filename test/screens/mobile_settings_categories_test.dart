@@ -24,6 +24,8 @@ void main() {
     (SettingsTabId.transport, 'settingsTabTransport', 'xhttpAdvancedTitle'),
     (SettingsTabId.system, 'settingsTabSystem', 'importConfig'),
     (SettingsTabId.notifications, 'notifications', 'quotaReminders'),
+    (SettingsTabId.experimental, 'settingsTabExperimental', 'diagTitle'),
+    (SettingsTabId.about, 'settingsTabAbout', null),
   ];
 
   setUp(() {
@@ -71,7 +73,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('six cards open their settings and return to the two-column grid',
+  testWidgets(
+      'eight cards open their settings and return to the two-column grid',
       (tester) async {
     await openSettings(
       tester,
@@ -80,7 +83,7 @@ void main() {
       theme: AppTheme.lightTheme,
     );
     final l10n = tester.element(find.byType(SettingsScreen)).l10n;
-    expect(find.byType(SettingsCategoryCard), findsNWidgets(6));
+    expect(find.byType(SettingsCategoryCard), findsNWidgets(8));
     expect(find.byType(SettingsTabBar), findsNothing);
     final connection = find.byKey(const ValueKey(SettingsTabId.connection));
     final dns = find.byKey(const ValueKey(SettingsTabId.dns));
@@ -95,13 +98,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(l10n.get(title)), findsWidgets);
       expect(find.byType(SettingsCategoryCard), findsNothing);
-      if (setting != null) expect(find.text(l10n.get(setting)), findsOneWidget);
+      if (setting != null) {
+        expect(find.text(l10n.get(setting)), findsOneWidget);
+      }
       if (id == SettingsTabId.connection) {
         expect(find.byIcon(Icons.vpn_key), findsOneWidget);
       }
+      if (id == SettingsTabId.about) {
+        expect(
+          find.text('© 2025-2026 XWork Technologies LLC'),
+          findsOneWidget,
+        );
+      }
       await tester.tap(find.byKey(back));
       await tester.pumpAndSettle();
-      expect(find.byType(SettingsCategoryCard), findsNWidgets(6));
+      expect(find.byType(SettingsCategoryCard), findsNWidgets(8));
     }
     expect(tester.takeException(), isNull);
   });
@@ -140,7 +151,7 @@ void main() {
     final notifications =
         find.byKey(const ValueKey(SettingsTabId.notifications));
     await tester.scrollUntilVisible(notifications, 140);
-    expect(find.text('System Settings'), findsOneWidget);
+    expect(find.text('General'), findsOneWidget);
     await tester.ensureVisible(notifications);
     await tester.pumpAndSettle();
     await tester.tap(notifications.hitTestable());

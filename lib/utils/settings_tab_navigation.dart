@@ -13,6 +13,8 @@ enum SettingsTabId {
   config,
   system,
   notifications,
+  experimental,
+  about,
   diagnostics,
   repair,
 }
