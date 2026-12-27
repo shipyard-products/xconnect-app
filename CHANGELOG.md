@@ -1,5 +1,11 @@
 # Unreleased
 
+## 1.2.1+51
+
+- Reorganize the Settings screen into 8 logically ordered tabs across desktop tabs and mobile two-column category cards: Connection (`连接`), DNS, Routing (`路由`), Transport (`传输`), General (`通用`), Notifications (`通知`), Experimental (`实验特性`), and About (`关于`).
+- Rename `System Settings` / `系统设置` (`SettingsTabId.system`) to `General` / `通用` and update its card subtitle to reflect its remaining configuration, permissions, and preference items.
+- Extract `Experimental` / `实验特性` (`SettingsTabId.experimental`) and `About` / `关于` (`SettingsTabId.about`) into standalone tabs while preserving deep-link routing and platform filtering.
+
 ## 1.2.1+50
 
 - Remove the verbose in-app `appleDataUse` paragraph from the subscription card while retaining the pre-connect VPN data-use consent dialog, Guideline 3.1.2(c) renewal disclosures, and App Review Information notes.
