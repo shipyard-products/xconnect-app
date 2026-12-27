@@ -1,5 +1,10 @@
 # Unreleased
 
+## 1.2.1+53
+
+- Sync the pre-purchase StoreKit 2 cross-account ownership guard on macOS so checkout checks entitlement ownership before initiating an Apple In-App Purchase (`8a66fef`, #430).
+- Remove the external `https://xconnect.svc.plus/panel` link and renewal phrasing from `docs/user-manual.md` in favor of store-neutral in-app Connectors guidance.
+
 ## 1.2.1+52
 
 - Make all 5 platforms (`iOS`, `macOS`, `Android`, `Windows`, `Linux`) fail closed by default for external subscription/billing links (`XCONNECT_EXTERNAL_BILLING_ALLOWED` defaults to `false`), and default `XCONNECT_APPLE_IAP_ENABLED` to `true` across `SubscriptionGuidance` and `Makefile` `DART_DEFINES` so macOS enables native StoreKit 2 `ApplePlans` unless explicitly disabled for direct DMG builds.
