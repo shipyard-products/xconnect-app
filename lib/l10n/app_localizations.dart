@@ -46,8 +46,6 @@ class AppLocalizations {
       'appleActivePlan': 'Active',
       'appleAlreadyActive':
           'This plan is already active. Restore purchases to refresh access.',
-      'appleDataUse':
-          'We verify Apple transactions with your account ID to activate access and count traffic toward your quota. The VPN forwards traffic to your selected server. We use connection logs for maintenance. DNS resolvers receive queries and connection checks contact external sites.',
       'appleSubscribeCta': 'Subscribe',
       'appleSwitchPlanCta': 'Switch Plan',
       'appleRecommended': 'Popular',
@@ -833,8 +831,6 @@ curl -I --proxy socks5h://127.0.0.1:1080 --max-time 15 https://grok.com''',
       'appleBoundAccount': '已绑定当前账号',
       'appleActivePlan': '当前套餐',
       'appleAlreadyActive': '此套餐已生效，可点“恢复购买”刷新权益。',
-      'appleDataUse':
-          '我们用账号标识和 Apple 交易信息验证订阅，按流量统计额度。VPN 将流量转发到所选节点，连接日志用于维护。DNS 解析器会收到查询，连通性检测会访问外部网站。',
       'appleSubscribeCta': '立即订阅',
       'appleSwitchPlanCta': '切换套餐',
       'appleRecommended': '推荐',

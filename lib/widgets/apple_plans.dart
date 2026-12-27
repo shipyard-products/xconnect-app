@@ -616,9 +616,6 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
                         ),
                       ] else ...[
                         if (items.isNotEmpty) ...[
-                          Text(t('appleDataUse'),
-                              style: Theme.of(context).textTheme.bodySmall),
-                          const SizedBox(height: 12),
                           for (var i = 0; i < items.length; i++) ...[
                             _buildPlanTile(context, items[i]),
                             if (i != items.length - 1)
