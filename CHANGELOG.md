@@ -1,5 +1,8 @@
 # Unreleased
 
+- Fix Linux startup `SIGSEGV` (observed on Fedora 44 GNOME with system `sqlite-libs 3.51.2` vs bundled `sqlite3_flutter_libs 3.52.0`) by preferring the bundled `sqlite3_flutter_libs_plugin.so` symbols via `DynamicLibrary.executable()` and only falling back to `libsqlite3.so.0` when the plugin registrar symbol is absent.
+- Handle `-v` and `--version` flags in `linux/my_application.cc` before D-Bus registration and GTK/Flutter initialization.
+
 ## 1.2.1+54
 
 - Fix invalid Apple Privacy Manifest reason code (`E100.1` → `E174.1` for `NSPrivacyAccessedAPICategoryDiskSpace`) in `ios/Runner/PrivacyInfo.xcprivacy` and `macos/Runner/PrivacyInfo.xcprivacy` that triggered iOS App Store `Invalid Binary` on `1.2.1 (53)`.

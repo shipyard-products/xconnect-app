@@ -57,6 +57,17 @@ find_package(Threads REQUIRED)
 
 add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/../pubspec.yaml" PUBSPEC_VERSION_LINE
+     REGEX "^version:[[:space:]]*")
+if(PUBSPEC_VERSION_LINE)
+  list(GET PUBSPEC_VERSION_LINE 0 PUBSPEC_VERSION_FIRST)
+  string(REGEX REPLACE "^version:[[:space:]]*" "" XCONNECT_APP_VERSION "${PUBSPEC_VERSION_FIRST}")
+  string(STRIP "${XCONNECT_APP_VERSION}" XCONNECT_APP_VERSION)
+else()
+  set(XCONNECT_APP_VERSION "unknown")
+endif()
+add_definitions(-DXCONNECT_APP_VERSION="${XCONNECT_APP_VERSION}")
+
 # Define the application target. To change its name, change BINARY_NAME above,
 # not the value here, or `flutter run` will no longer work.
 #

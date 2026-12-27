@@ -74,6 +74,17 @@ static void my_application_activate(GApplication* application) {
 // Implements GApplication::local_command_line.
 static gboolean my_application_local_command_line(GApplication* application, gchar*** arguments, int* exit_status) {
   MyApplication* self = MY_APPLICATION(application);
+  // Handle version flags before D-Bus registration or GTK/Flutter initialization.
+  if (*arguments != nullptr) {
+    for (gint i = 1; (*arguments)[i] != nullptr; ++i) {
+      const gchar* arg = (*arguments)[i];
+      if (g_strcmp0(arg, "-v") == 0 || g_strcmp0(arg, "--version") == 0) {
+        g_print("xconnect %s\n", XCONNECT_APP_VERSION);
+        *exit_status = 0;
+        return TRUE;
+      }
+    }
+  }
   // Strip out the first argument as it is the binary name.
   self->dart_entrypoint_arguments = g_strdupv(*arguments + 1);
 
