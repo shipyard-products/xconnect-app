@@ -172,19 +172,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Future<void> _openAboutPage() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => AboutScreen(
-          breadcrumbItems: [
-            context.l10n.get('settings'),
-            context.l10n.get('about'),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _openLogsPage() async {
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -865,14 +852,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         blocks: [_buildXhttpAdvancedConfig(context)],
       ),
       (
-        id: SettingsTabId.notifications,
-        tab: SettingsTab(
-          icon: Icons.notifications_outlined,
-          label: context.l10n.get('notifications'),
-        ),
-        blocks: [const QuotaNotificationPanel()],
-      ),
-      (
         id: SettingsTabId.system,
         tab: SettingsTab(
           icon: Icons.tune,
@@ -883,8 +862,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _systemGroup(context),
           _developerGroup(context, isMobile: isMobile),
           _navigationGroup(context, isMobile: isMobile),
-          _optionalToolsGroup(context),
           _dangerZoneGroup(context),
+        ],
+      ),
+      (
+        id: SettingsTabId.notifications,
+        tab: SettingsTab(
+          icon: Icons.notifications_outlined,
+          label: context.l10n.get('notifications'),
+        ),
+        blocks: [const QuotaNotificationPanel()],
+      ),
+      (
+        id: SettingsTabId.experimental,
+        tab: SettingsTab(
+          icon: Icons.science_outlined,
+          label: context.l10n.get('settingsTabExperimental'),
+        ),
+        blocks: [
+          _optionalToolsGroup(context),
           if (GlobalState.networkDiagnosisEnabled.value)
             LiveDiagnosisSection(
               onHowToFix: () {
@@ -892,13 +888,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   GlobalState.repairToolsEnabled.value = true;
                 }
                 GlobalState.settingsTabRequest.value =
-                    const SettingsTabRequest(id: SettingsTabId.system);
+                    const SettingsTabRequest(id: SettingsTabId.experimental);
               },
             ),
           if (GlobalState.privacyCheckEnabled.value)
             const BrowserPrivacySection(),
           if (GlobalState.repairToolsEnabled.value) const RepairSection(),
         ],
+      ),
+      (
+        id: SettingsTabId.about,
+        tab: SettingsTab(
+          icon: Icons.info_outline,
+          label: context.l10n.get('settingsTabAbout'),
+        ),
+        blocks: [const AboutScreen()],
       ),
     ];
 
@@ -1045,11 +1049,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildCategoryGrid(
     List<({SettingsTabId id, SettingsTab tab, List<Widget> blocks})> entries,
   ) {
-    final categories = [
-      for (final entry in entries)
-        if (entry.id != SettingsTabId.notifications) entry,
-      ...entries.where((entry) => entry.id == SettingsTabId.notifications),
-    ];
+    final categories = entries;
 
     return ListView(
       key: const PageStorageKey('settings-category-grid'),
@@ -1528,7 +1528,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return SettingsGroup(children: rows);
   }
 
-  /// Logs / help / about. Mobile only — on desktop these are navigation rail
+  /// Logs / help. Mobile only — on desktop these are navigation rail
   /// destinations, so repeating them here would be a second entrance.
   Widget _navigationGroup(BuildContext context, {required bool isMobile}) {
     if (!isMobile) return const SizedBox.shrink();
@@ -1544,11 +1544,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           icon: Icons.help_outline,
           title: context.l10n.get('help'),
           onTap: _openHelpPage,
-        ),
-        SettingsRow(
-          icon: Icons.info_outline,
-          title: context.l10n.get('about'),
-          onTap: _openAboutPage,
         ),
       ],
     );
@@ -1577,7 +1572,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
 
     return SettingsGroup(
-      title: context.l10n.get('experimentalFeatures'),
       children: [
         toolToggle(
           notifier: GlobalState.networkDiagnosisEnabled,

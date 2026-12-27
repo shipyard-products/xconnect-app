@@ -75,7 +75,7 @@ void main() {
     (tester) async {
       await ExperimentalFeatures.init();
       GlobalState.settingsTabRequest.value =
-          const SettingsTabRequest(id: SettingsTabId.system);
+          const SettingsTabRequest(id: SettingsTabId.experimental);
 
       await tester.pumpWidget(
         MaterialApp(
