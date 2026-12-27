@@ -2,12 +2,15 @@
 
 ## 1.2.1+49
 
-- Explain VPN and purchase data use before plan selection. Prevent switching another account’s Apple subscription, recheck entitlement ownership at checkout, and retain restore and management actions.
-- Include the iOS app privacy manifest and repair help links.
+- Explain VPN and purchase data use before plan selection. Prevent switching another account’s Apple subscription, recheck entitlement ownership at checkout, and retain restore and management actions (#425).
+- Include the iOS app privacy manifest (`PrivacyInfo.xcprivacy`) and repair help documentation links (#425).
+- Add an explicit opt-in `ios/Flutter/Automation.xcconfig` (`XCONNECT_UI_AUTOMATION`) for keeping the screen awake during local UI automation without affecting normal Release builds (#425).
 
-- Add collapsible Connector cards and a consistent order for import, return to Home, and sign out across platforms.
+## 1.2.1+48
 
-- Add six category cards to phone settings and use an interlocking link icon in the mobile Connect tab.
+- Improve expired subscription sync and usage card messaging across desktop and mobile (#424).
+- Add collapsible Connector cards and a consistent order for import, return to Home, and sign out across platforms (#423).
+- Add six category cards to phone settings and use an interlocking link icon in the mobile Connect tab (#421).
 
 ## 1.2.1+46
 
