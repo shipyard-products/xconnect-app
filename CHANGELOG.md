@@ -1,5 +1,10 @@
 # Unreleased
 
+## 1.2.1+49
+
+- Explain VPN and purchase data use before plan selection. Prevent switching another account’s Apple subscription, recheck entitlement ownership at checkout, and retain restore and management actions.
+- Include the iOS app privacy manifest and repair help links.
+
 - Add collapsible Connector cards and a consistent order for import, return to Home, and sign out across platforms.
 
 - Add six category cards to phone settings and use an interlocking link icon in the mobile Connect tab.

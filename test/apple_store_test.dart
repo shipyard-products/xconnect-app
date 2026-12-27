@@ -65,6 +65,15 @@ void main() {
     });
   });
   tearDown(() => messenger.setMockMethodCallHandler(AppleStore.channel, null));
+  test(
+      'a plan activated after loading never submits or finishes a second transaction',
+      () async {
+    reply = 'alreadyActive';
+    final args = await store.catalog();
+    expect(
+        await store.transact('purchase', args, id: id), 'appleAlreadyActive');
+    expect(events, ['/api/account/apple/catalog', 'purchase']);
+  });
   for (final action in ['purchase', 'restore', 'unfinished']) {
     test('$action syncs before finish', () async {
       final args = await store.catalog();

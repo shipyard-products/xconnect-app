@@ -33,7 +33,10 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
   static final Set<String> _reconciledEntitlementKeys = <String>{};
   late final http.Client client;
   late final bool _ownsClient;
-  bool busy = false, queued = false, _expanded = true, _chinaStorefront = false;
+  bool busy = false, _expanded = true, _chinaStorefront = false;
+  String? _queuedRefresh;
+  bool get _foreignSubscription =>
+      items.any((item) => item['foreignBound'] == 'true');
   String? message, token, selectedId;
   List<Map<String, String>> items = [];
 
@@ -94,7 +97,10 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
 
   Future<void> run(String action, [String? id]) async {
     if (busy) {
-      queued = true;
+      // A storefront change must refresh the prices even during reconciliation.
+      if (action == 'products' || _queuedRefresh == null) {
+        _queuedRefresh = action == 'products' ? 'products' : 'unfinished';
+      }
       return;
     }
     setState(() {
@@ -102,6 +108,10 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
       if (action != 'unfinished') message = null;
     });
     try {
+      if (action == 'purchase' && _foreignSubscription) {
+        message = 'appleAccountMismatch';
+        return;
+      }
       final session = SessionManager.instance;
       final bearer = session.sessionToken ?? '';
       final cookie = session.cookie ?? '';
@@ -143,6 +153,13 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
             : null,
       );
       if (!mounted) return;
+      if (status == 'appleAlreadyActive' ||
+          (action == 'purchase' && status == 'appleAccountMismatch')) {
+        message = status;
+        items = await store.products(args);
+        selectedId = _defaultSelection(items);
+        return;
+      }
       if (status == 'appleDone' || status == 'appleSilentDone') {
         widget.onSynced();
         if (!loading && !isChina) {
@@ -180,11 +197,6 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
                     items.any((item) => item['id'] == selectedId))
                 ? selectedId
                 : _defaultSelection(items);
-            if (items.any((item) => item['foreignBound'] == 'true') &&
-                !items.any((item) => item['active'] == 'true') &&
-                message == null) {
-              message = 'appleAccountMismatch';
-            }
           }
         }
       }
@@ -197,9 +209,10 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
         setState(() {
           busy = false;
         });
-        if (queued) {
-          queued = false;
-          unawaited(run('unfinished'));
+        final refresh = _queuedRefresh;
+        if (refresh != null) {
+          _queuedRefresh = null;
+          unawaited(run(refresh));
         }
       }
     }
@@ -416,6 +429,15 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
       }
     }
     final isSelectedActive = selectedItem?['active'] == 'true';
+    final blocked = _foreignSubscription || message == 'appleAccountMismatch';
+    final canBuy = !busy &&
+        !blocked &&
+        !isSelectedActive &&
+        message != 'applePending' &&
+        message != 'appleRetry' &&
+        message != 'appleReadOnly' &&
+        message != 'authUnverified' &&
+        message != 'appleAlreadyActive';
     String? activeName;
     for (final item in items) {
       if (item['active'] == 'true') {
@@ -532,8 +554,9 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             TextButton(
                               onPressed: busy ? null : () => run('restore'),
@@ -557,8 +580,9 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
                                   ),
                         ),
                         const SizedBox(height: 2),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             TextButton(
                               style: TextButton.styleFrom(
@@ -592,17 +616,22 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
                         ),
                       ] else ...[
                         if (items.isNotEmpty) ...[
+                          Text(t('appleDataUse'),
+                              style: Theme.of(context).textTheme.bodySmall),
+                          const SizedBox(height: 12),
                           for (var i = 0; i < items.length; i++) ...[
                             _buildPlanTile(context, items[i]),
                             if (i != items.length - 1)
                               const SizedBox(height: 8),
                           ],
                           const SizedBox(height: 14),
-                          if (selectedItem != null)
+                          if (blocked)
+                            _buildStatusBanner(context, 'appleAccountMismatch')
+                          else if (selectedItem != null)
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
-                                onPressed: busy || isSelectedActive
+                                onPressed: !canBuy
                                     ? null
                                     : () =>
                                         run('purchase', selectedItem!['id']),
@@ -632,13 +661,15 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
                             child: LinearProgressIndicator(),
                           ),
                         ],
-                        if (message != null) ...[
+                        if (message != null &&
+                            message != 'appleAccountMismatch') ...[
                           const SizedBox(height: 10),
                           _buildStatusBanner(context, message!),
                         ],
                         const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             if (items.isEmpty) ...[
                               TextButton(
@@ -667,8 +698,9 @@ class _ApplePlansState extends State<ApplePlans> with WidgetsBindingObserver {
                                   ),
                         ),
                         const SizedBox(height: 2),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             TextButton(
                               style: TextButton.styleFrom(

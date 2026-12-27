@@ -44,6 +44,10 @@ class AppLocalizations {
       'applePlansTitle': 'Subscription',
       'appleBoundAccount': 'Linked to current account',
       'appleActivePlan': 'Active',
+      'appleAlreadyActive':
+          'This plan is already active. Restore purchases to refresh access.',
+      'appleDataUse':
+          'We verify Apple transactions with your account ID to activate access and count traffic toward your quota. The VPN forwards traffic to your selected server. We use connection logs for maintenance. DNS resolvers receive queries and connection checks contact external sites.',
       'appleSubscribeCta': 'Subscribe',
       'appleSwitchPlanCta': 'Switch Plan',
       'appleRecommended': 'Popular',
@@ -52,12 +56,12 @@ class AppLocalizations {
       'appleAccountMismatch':
           'This Apple subscription is linked to another XConnect account. Switch to the original account before restoring.',
       'appleChinaStorefront':
-          'Your device’s App Store is signed in with a mainland China Apple Account. Please switch to a Global (non-mainland China) Apple Account in Settings → Apple Account → Media & Purchases, then tap "Check again" to continue subscribing.',
+          'New subscriptions are unavailable in this storefront. You can still restore or manage existing purchases.',
       'appleRecheckStorefront': 'Check Apple Storefront again',
       'appleReadOnly':
           'This demo account cannot purchase or link subscriptions.',
       'appleAutoRenewNotice':
-          'Auto-renews monthly and charges your Apple Account at confirmation unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in Manage Subscriptions or Apple Account Settings. Self-hosted connections remain free.',
+          'Apple charges your Apple Account when you confirm. The plan renews monthly unless you cancel at least 24 hours before the current period ends. Manage or cancel anytime in Manage Subscriptions or Apple Account Settings. Self-hosted connections remain free.',
       'applePlanSpecPlusGo': '30 GB monthly',
       'applePlanSpecPlus': '60 GB monthly',
       'applePlanSpecPro': '60 GB + 30 GB high-speed',
@@ -618,12 +622,12 @@ class AppLocalizations {
       'syncUnavailablePlanHint':
           'Unable to sync managed nodes right now. Saved local configs are unaffected. Retry sync or check your subscription status to renew.',
       'syncUnavailableBrowserHint':
-          'Unable to sync managed nodes right now. Saved local configs are unaffected. If your subscription ended or is paused, check status or restore purchases on the Account page and retry sync.',
+          'Unable to sync managed nodes right now. Saved local configs are unaffected. If your subscription ended or is paused, check status or restore purchases in the Connector tab and retry sync.',
       'accountUnavailableTitle': 'Traffic allowance unavailable',
       'accountUnavailablePanelDesc':
           'Your workspace service is currently unavailable because your traffic allowance is exhausted or paused. Visit the subscription panel to check or manage your plan.',
       'accountUnavailableInfoDesc':
-          'Your workspace service is currently unavailable because your traffic allowance is exhausted or paused. Check your synced subscription status on the Account page, or restore in-app purchases if applicable.',
+          'Your workspace service is currently unavailable because your traffic allowance is exhausted or paused. Check your synced subscription status in the Connector tab, or restore in-app purchases if applicable.',
       'accountOpenSubscriptionPanel': 'Open Subscription Panel',
       'accountDeletionBody':
           'Submitting a deletion request disables access to this account and signs you out. Your request will be pending while it is processed. Connection configurations saved on this device are kept.',
@@ -828,13 +832,15 @@ curl -I --proxy socks5h://127.0.0.1:1080 --max-time 15 https://grok.com''',
       'applePlansTitle': '订阅',
       'appleBoundAccount': '已绑定当前账号',
       'appleActivePlan': '当前套餐',
+      'appleAlreadyActive': '此套餐已生效，可点“恢复购买”刷新权益。',
+      'appleDataUse':
+          '我们用账号标识和 Apple 交易信息验证订阅，按流量统计额度。VPN 将流量转发到所选节点，连接日志用于维护。DNS 解析器会收到查询，连通性检测会访问外部网站。',
       'appleSubscribeCta': '立即订阅',
       'appleSwitchPlanCta': '切换套餐',
       'appleRecommended': '推荐',
       'appleSessionExpired': '账号会话已失效，请重新登录后查看或绑定 Apple 订阅。',
       'appleAccountMismatch': '此 Apple 订阅已绑定到其他 XConnect 账号，请切换到原账号后再点“恢复购买”。',
-      'appleChinaStorefront':
-          '检测到当前 App Store 为中国大陆地区 Apple 账户。请先在系统「设置 → Apple 账户 → 媒体与购买项目」中切换为国际版（非中国大陆）Apple 账户，再点击下方“重新检测”继续完成订阅。',
+      'appleChinaStorefront': '中国大陆地区 Apple 账户暂不支持新订阅。已有订阅可恢复购买或管理订阅。',
       'appleRecheckStorefront': '重新检测 Apple 账户地区',
       'appleReadOnly': '当前演示账号为只读账号，无法购买或绑定订阅。',
       'appleAutoRenewNotice':
@@ -1311,12 +1317,12 @@ curl -I --proxy socks5h://127.0.0.1:1080 --max-time 15 https://grok.com''',
       'syncUnavailablePlanHint':
           '暂时无法从服务端同步托管节点，本地已保存配置不受影响。请检查网络后重试同步；若订阅已到期，请前往订阅管理续订后再同步。',
       'syncUnavailableBrowserHint':
-          '暂时无法从服务端同步托管节点，本地已保存配置不受影响。若当前订阅已到期或额度已暂停，请在「账号」页核对订阅状态、恢复购买后重试同步。',
+          '暂时无法从服务端同步托管节点，本地已保存配置不受影响。若当前订阅已到期或额度已暂停，请在「连接器」页核对订阅状态、恢复购买后重试同步。',
       'accountUnavailableTitle': '流量额度不可用',
       'accountUnavailablePanelDesc':
           '由于流量额度已用尽或暂停，工作区服务暂不可用。请前往订阅管理页面查看或处理您的订阅状态。',
       'accountUnavailableInfoDesc':
-          '由于流量额度已用尽或暂停，工作区服务暂不可用。请在「账号」页面核对服务端同步的订阅状态；如为应用内订阅，也可尝试恢复购买。',
+          '由于流量额度已用尽或暂停，工作区服务暂不可用。请在「连接器」页面核对服务端同步的订阅状态；如为应用内订阅，也可尝试恢复购买。',
       'accountOpenSubscriptionPanel': '前往订阅管理',
       'accountDeletionBody':
           '提交删除申请后，此账号将无法访问，你将退出登录。申请将在处理期间显示为待处理。本机已保存的连接配置会保留。',

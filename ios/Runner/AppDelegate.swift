@@ -166,6 +166,17 @@ private final class AppleStore {
       }
       guard ids.count == 1, let product = try await Product.products(for: ids).first,
             product.type == .autoRenewable else { throw Failure.invalid }
+      // A subscription in this group may have changed since the panel loaded.
+      // Never start a plan change against a different XConnect account.
+      if let group = product.subscription?.subscriptionGroupID {
+        for await value in StoreKit.Transaction.currentEntitlements {
+          guard case .verified(let current) = value,
+                current.revocationDate == nil,
+                current.subscriptionGroupID == group else { continue }
+          if current.appAccountToken != token { return "accountMismatch" }
+          if current.productID == product.id { return "alreadyActive" }
+        }
+      }
       switch try await product.purchase(options: [.appAccountToken(token)]) {
       case .success(let verification):
         guard let row = try record(verification, token: token, ids: ids) else { throw Failure.invalid }

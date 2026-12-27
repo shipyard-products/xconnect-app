@@ -134,6 +134,7 @@ class AppleStore {
       ...args,
       if (id != null) 'ids': [id]
     });
+    if (result == 'alreadyActive') return 'appleAlreadyActive';
     if (result == 'pending') return 'applePending';
     if (result == 'cancelled') return 'appleCancelled';
     if (result == 'accountMismatch') return 'appleAccountMismatch';
