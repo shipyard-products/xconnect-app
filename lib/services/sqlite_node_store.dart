@@ -17,14 +17,39 @@ class SqliteNodeStore {
     _db = null;
   }
 
+  @visibleForTesting
+  static DynamicLibrary selectLinuxSqliteLibrary({
+    required DynamicLibrary Function() openExecutable,
+    required DynamicLibrary Function() openSystemFallback,
+    required bool Function(DynamicLibrary lib, String symbol) providesSymbol,
+  }) {
+    // Packaged Linux desktop builds link sqlite3_flutter_libs_plugin.so via
+    // DT_NEEDED, exporting its bundled SQLite symbols globally. Opening the
+    // system libsqlite3.so.0 alongside it causes ELF symbol interposition and
+    // SIGSEGV inside openDatabase (observed on Fedora 44 with sqlite 3.51.2
+    // vs bundled 3.52.0). Prefer the bundled library whenever the plugin
+    // registrar symbol is present, matching package:sqlite3's default loader.
+    final self = openExecutable();
+    if (providesSymbol(
+      self,
+      'sqlite3_flutter_libs_plugin_register_with_registrar',
+    )) {
+      return self;
+    }
+    // Fallback for environments without the bundled plugin (e.g. dart test
+    // on Linux runners where only the runtime SONAME libsqlite3.so.0 exists).
+    return openSystemFallback();
+  }
+
   static void _configureLinuxLibrary() {
     if (Platform.isLinux) {
-      // Ubuntu's runtime package exposes the stable SONAME. The unversioned
-      // libsqlite3.so name belongs to the development package and is normally
-      // absent on end-user systems.
       open.overrideFor(
         OperatingSystem.linux,
-        () => DynamicLibrary.open('libsqlite3.so.0'),
+        () => selectLinuxSqliteLibrary(
+          openExecutable: DynamicLibrary.executable,
+          openSystemFallback: () => DynamicLibrary.open('libsqlite3.so.0'),
+          providesSymbol: (lib, symbol) => lib.providesSymbol(symbol),
+        ),
       );
     }
   }
@@ -62,8 +87,10 @@ class SqliteNodeStore {
       );
     ''');
 
-    final columns =
-        db.select('PRAGMA table_info(vpn_nodes)').map((r) => r['name']).toSet();
+    final columns = db
+        .select('PRAGMA table_info(vpn_nodes)')
+        .map((r) => r['name'])
+        .toSet();
     for (final column in [
       'managed_owner',
       'managed_team_id',
@@ -161,21 +188,23 @@ class SqliteNodeStore {
   static Future<void> setAppState(String key, String value) async {
     final db = await _openDb();
     final now = DateTime.now().millisecondsSinceEpoch;
-    db.execute('''
+    db.execute(
+      '''
       INSERT INTO app_state(key, value, updated_at)
       VALUES (?, ?, ?)
       ON CONFLICT(key) DO UPDATE SET
         value=excluded.value,
         updated_at=excluded.updated_at
-    ''', [key, value, now]);
+    ''',
+      [key, value, now],
+    );
   }
 
   static Future<String?> getAppState(String key) async {
     final db = await _openDb();
-    final rs = db.select(
-      'SELECT value FROM app_state WHERE key = ? LIMIT 1',
-      [key],
-    );
+    final rs = db.select('SELECT value FROM app_state WHERE key = ? LIMIT 1', [
+      key,
+    ]);
     if (rs.isEmpty) return null;
     return rs.first['value'] as String?;
   }

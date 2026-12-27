@@ -17,9 +17,9 @@ void main() {
     support = await Directory.systemTemp.createTemp('xconnect-sqlite-test-');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      (_) async => support.path,
-    );
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (_) async => support.path,
+        );
   });
 
   tearDown(() async {
@@ -27,9 +27,7 @@ void main() {
     await support.delete(recursive: true);
   });
 
-  test(
-      'migrates legacy vpn_nodes table with nullable routing_pool and pricing_group',
-      () async {
+  test('migrates legacy vpn_nodes table with nullable routing_pool and pricing_group', () async {
     if (Platform.isLinux) {
       open.overrideFor(
         OperatingSystem.linux,
@@ -111,4 +109,43 @@ void main() {
     expect(manualNode['routingPool'], isNull);
     expect(manualNode['pricingGroup'], isNull);
   });
+
+  test('prefers bundled sqlite3_flutter_libs plugin on Linux when present', () {
+    final fakeExecutable = DynamicLibrary.process();
+    var fallbackCalled = false;
+
+    final selected = SqliteNodeStore.selectLinuxSqliteLibrary(
+      openExecutable: () => fakeExecutable,
+      openSystemFallback: () {
+        fallbackCalled = true;
+        throw StateError('fallback should not be invoked');
+      },
+      providesSymbol: (_, symbol) =>
+          symbol == 'sqlite3_flutter_libs_plugin_register_with_registrar',
+    );
+
+    expect(identical(selected, fakeExecutable), isTrue);
+    expect(fallbackCalled, isFalse);
+  });
+
+  test(
+    'falls back to system libsqlite3.so.0 on Linux when plugin is absent',
+    () {
+      final fakeExecutable = DynamicLibrary.process();
+      final fakeFallback = DynamicLibrary.process();
+      var fallbackCalled = false;
+
+      final selected = SqliteNodeStore.selectLinuxSqliteLibrary(
+        openExecutable: () => fakeExecutable,
+        openSystemFallback: () {
+          fallbackCalled = true;
+          return fakeFallback;
+        },
+        providesSymbol: (_, __) => false,
+      );
+
+      expect(identical(selected, fakeFallback), isTrue);
+      expect(fallbackCalled, isTrue);
+    },
+  );
 }
