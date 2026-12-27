@@ -1,5 +1,11 @@
 # Unreleased
 
+## 1.2.1+52
+
+- Make all 5 platforms (`iOS`, `macOS`, `Android`, `Windows`, `Linux`) fail closed by default for external subscription/billing links (`XCONNECT_EXTERNAL_BILLING_ALLOWED` defaults to `false`), and default `XCONNECT_APPLE_IAP_ENABLED` to `true` across `SubscriptionGuidance` and `Makefile` `DART_DEFINES` so macOS enables native StoreKit 2 `ApplePlans` unless explicitly disabled for direct DMG builds.
+- Fix trial quota display so active and ended sandbox trials use `trial.usedBytes` clamped to the plan cap instead of mixing account lifetime `totalBytes` into the `X / Y` ratio.
+- Show the 5 GB / 3-day trial-ended notice at most once per eligible new account, transition returning users and subsequent visits to the regular subscription expired/paused card, remove the duplicate stacked renew banner on Connectors, and replace web-subscription wording with neutral User Center wording (`登录用户中心查看` / `Sign in to User Center to view`).
+
 ## 1.2.1+51
 
 - Reorganize the Settings screen into 8 logically ordered tabs across desktop tabs and mobile two-column category cards: Connection (`连接`), DNS, Routing (`路由`), Transport (`传输`), General (`通用`), Notifications (`通知`), Experimental (`实验特性`), and About (`关于`).

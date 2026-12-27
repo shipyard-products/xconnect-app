@@ -347,10 +347,15 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await tester.pumpAndSettle();
       expect(find.text('订阅已到期，请续订'), findsOneWidget);
-      expect(find.text('前往续订'), findsOneWidget);
+      expect(find.text('登录用户中心查看'), findsNothing);
+      expect(find.text('前往续订'), findsNothing);
+      expect(
+        find.text('当前账号订阅已到期，实时同步暂不可用。请确认或恢复有效订阅后重新同步连接。'),
+        findsOneWidget,
+      );
       store.clearTransientError('subscriptionExpired');
       await tester.pumpAndSettle();
-      expect(find.text('前往续订'), findsNothing);
+      expect(find.text('订阅已到期，请续订'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
   });
