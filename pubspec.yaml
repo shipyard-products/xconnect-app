@@ -1,6 +1,7 @@
 name: xconnect
 description: A cross-platform VPN client for secure network connections and configuration management.
-version: 1.2.1+54
+publish_to: none
+version: 1.2.2+55
 
 msix_config:
   display_name: XConnect One
@@ -24,11 +25,11 @@ dependencies:
   process_run: 1.1.0
   ffi: ^2.2.0
   sqlite3: 2.4.7
-  # Ships libsqlite3.so inside the APK. Without it the Android build has no
-  # library to dlopen and every node read/write fails at runtime (Pixel 7a,
-  # 2026-09-20). 0.6.0+eol is a no-op tombstone for package:sqlite3 3.x, so
-  # the 0.5.x line is the one that still bundles the native library.
-  sqlite3_flutter_libs: ^0.5.24
+  # Ships native sqlite3 on Android, Linux, and Windows while omitting Darwin
+  # (iOS and macOS) so Apple targets bind system /usr/lib/libsqlite3.dylib
+  # without bundling CSQLite.framework (which imports statfs/fstatfs).
+  sqlite3_flutter_libs:
+    path: plugins/sqlite3_flutter_libs
   cryptography: ^2.5.0
   flutter_localizations:
     sdk: flutter

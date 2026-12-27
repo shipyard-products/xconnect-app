@@ -28,6 +28,8 @@
 		33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F02044A3C60003C045 /* AppDelegate.swift */; };
 		33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F22044A3C60003C045 /* Assets.xcassets */; };
 		33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F42044A3C60003C045 /* MainMenu.xib */; };
+		B157761A2EAE4A65ADDE8318 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B157761B2EAE4A65ADDE8319 /* PrivacyInfo.xcprivacy */; };
+		B157761C2EAE4A65ADDE831A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B157761D2EAE4A65ADDE831B /* PrivacyInfo.xcprivacy */; };
 		33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11122044BFA00003C045 /* MainFlutterWindow.swift */; };
 		58E72ADC47724EE381E3CA64 /* NativeBridge+SystemProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12EB1C85F2CA48B184A02A8A /* NativeBridge+SystemProxy.swift */; };
 		6B3811D30CA4ABA2124D339B /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 410FA1DAD120B55DF9FD119F /* Pods_RunnerTests.framework */; };
@@ -105,6 +107,8 @@
 		335BBD1A22A9A15E00E9071D /* GeneratedPluginRegistrant.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GeneratedPluginRegistrant.swift; sourceTree = "<group>"; };
 		33CC10ED2044A3C60003C045 /* XConnect.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = XConnect.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		33CC10F02044A3C60003C045 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		B157761B2EAE4A65ADDE8319 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B157761D2EAE4A65ADDE831B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		33CC10F22044A3C60003C045 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Runner/Assets.xcassets; sourceTree = "<group>"; };
 		33CC10F52044A3C60003C045 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/MainMenu.xib; sourceTree = "<group>"; };
 		33CC10F72044A3C60003C045 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Runner/Info.plist; sourceTree = "<group>"; };
@@ -251,6 +255,7 @@
 				9791702C2DED493800ABF9A6 /* NativeBridge+XrayInit.swift */,
 				12EB1C85F2CA48B184A02A8A /* NativeBridge+SystemProxy.swift */,
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
+				B157761B2EAE4A65ADDE8319 /* PrivacyInfo.xcprivacy */,
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
 				33E51913231747F40026EE4D /* DebugProfile.entitlements */,
 				33E51914231749380026EE4D /* Release.entitlements */,
@@ -290,6 +295,7 @@
 			isa = PBXGroup;
 			children = (
 				DA9EFDBF6919722EFB583897 /* Info.plist */,
+				B157761D2EAE4A65ADDE831B /* PrivacyInfo.xcprivacy */,
 				C85134DAB1776B901C2A061E /* PacketTunnel.entitlements */,
 				8EFE935E96A7076AE1965AC2 /* PacketTunnelProvider.swift */,
 			);
@@ -423,6 +429,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B157761C2EAE4A65ADDE831A /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -439,6 +446,7 @@
 			files = (
 				33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */,
 				33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */,
+				B157761A2EAE4A65ADDE8318 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

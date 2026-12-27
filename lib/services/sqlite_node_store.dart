@@ -17,6 +17,18 @@ class SqliteNodeStore {
     _db = null;
   }
 
+  static const String darwinSystemSqlitePath = '/usr/lib/libsqlite3.dylib';
+
+  @visibleForTesting
+  static DynamicLibrary selectDarwinSqliteLibrary({
+    required DynamicLibrary Function(String path) openPath,
+  }) {
+    // Apple platforms omit sqlite3_flutter_libs / CSQLite.framework so app
+    // binaries do not ship SQLite's internal statfs/fstatfs locking probes.
+    // Open Apple's system SQLite directly from the dyld shared cache.
+    return openPath(darwinSystemSqlitePath);
+  }
+
   @visibleForTesting
   static DynamicLibrary selectLinuxSqliteLibrary({
     required DynamicLibrary Function() openExecutable,
@@ -41,7 +53,7 @@ class SqliteNodeStore {
     return openSystemFallback();
   }
 
-  static void _configureLinuxLibrary() {
+  static void _configureNativeLibrary() {
     if (Platform.isLinux) {
       open.overrideFor(
         OperatingSystem.linux,
@@ -50,6 +62,16 @@ class SqliteNodeStore {
           openSystemFallback: () => DynamicLibrary.open('libsqlite3.so.0'),
           providesSymbol: (lib, symbol) => lib.providesSymbol(symbol),
         ),
+      );
+    } else if (Platform.isIOS) {
+      open.overrideFor(
+        OperatingSystem.iOS,
+        () => selectDarwinSqliteLibrary(openPath: DynamicLibrary.open),
+      );
+    } else if (Platform.isMacOS) {
+      open.overrideFor(
+        OperatingSystem.macOS,
+        () => selectDarwinSqliteLibrary(openPath: DynamicLibrary.open),
       );
     }
   }
@@ -64,7 +86,7 @@ class SqliteNodeStore {
     final dbFile = File(dbPath);
     await dbFile.parent.create(recursive: true);
 
-    _configureLinuxLibrary();
+    _configureNativeLibrary();
     final db = sqlite3.open(dbPath);
     db.execute('''
       CREATE TABLE IF NOT EXISTS vpn_nodes (
@@ -87,10 +109,8 @@ class SqliteNodeStore {
       );
     ''');
 
-    final columns = db
-        .select('PRAGMA table_info(vpn_nodes)')
-        .map((r) => r['name'])
-        .toSet();
+    final columns =
+        db.select('PRAGMA table_info(vpn_nodes)').map((r) => r['name']).toSet();
     for (final column in [
       'managed_owner',
       'managed_team_id',
