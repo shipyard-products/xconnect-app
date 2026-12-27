@@ -15,13 +15,14 @@ enum StoreChannel {
 class SubscriptionGuidance {
   SubscriptionGuidance._();
 
-  static final Uri panelUri =
-      Uri.https('xconnect.svc.plus', '/panel/subscription');
+  static final Uri panelUri = Uri.https('xconnect.svc.plus', '/panel');
 
-  static const String panelUrl = 'https://xconnect.svc.plus/panel/subscription';
+  static const String panelUrl = 'https://xconnect.svc.plus/panel';
 
-  static const bool _appleIapEnabled =
-      bool.fromEnvironment('XCONNECT_APPLE_IAP_ENABLED');
+  static const bool _appleIapEnabled = bool.fromEnvironment(
+    'XCONNECT_APPLE_IAP_ENABLED',
+    defaultValue: true,
+  );
   static const bool _googlePlayBillingEnabled =
       bool.fromEnvironment('XCONNECT_GOOGLE_PLAY_BILLING_ENABLED');
   static const bool _msStoreIapEnabled =
@@ -58,12 +59,17 @@ class SubscriptionGuidance {
       );
 
   /// True when the native Apple StoreKit 2 panel should be shown (iOS App Store
-  /// or Mac App Store builds with `XCONNECT_APPLE_IAP_ENABLED=true`).
+  /// or macOS builds unless `XCONNECT_APPLE_IAP_ENABLED=false` is explicitly
+  /// passed, e.g., for direct DMG builds).
   static bool get usesAppleIap =>
       Platform.isIOS || (Platform.isMacOS && _appleIapEnabled);
 
   /// App Store, Google Play, and Microsoft Store builds must not render
   /// clickable external links that steer users to web subscription/checkout pages.
+  /// All 5 platforms fail closed (`false`) by default for store compliance;
+  /// direct-download builds must explicitly opt in with
+  /// `--dart-define=XCONNECT_EXTERNAL_BILLING_ALLOWED=true` (and disable the
+  /// corresponding store IAP flag).
   static bool allowsExternalPanelLinkFor({
     required bool isIOS,
     required bool isMacOS,
@@ -75,10 +81,10 @@ class SubscriptionGuidance {
     bool externalBillingAllowed = _externalBillingAllowed,
   }) {
     if (isIOS) return false;
+    if (isMacOS) return !appleIapEnabled && externalBillingAllowed;
     if (isAndroid) return !googlePlayBillingEnabled && externalBillingAllowed;
-    if (isMacOS && appleIapEnabled) return false;
-    if (isWindows && msStoreIapEnabled) return false;
-    return true;
+    if (isWindows) return !msStoreIapEnabled && externalBillingAllowed;
+    return externalBillingAllowed;
   }
 
   static bool get allowsExternalPanelLink => allowsExternalPanelLinkFor(

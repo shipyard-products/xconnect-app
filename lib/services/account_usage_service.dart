@@ -93,6 +93,8 @@ class AccountUsageSummary {
     this.serverTimeOffset = Duration.zero,
   });
 
+  static const String trialEndedNoticePrefPrefix = 'trial_ended_notice_seen_';
+
   static const Set<String> _subscriptionPausedReasons = {
     'subscription_required',
     'subscription_expired',
@@ -128,18 +130,24 @@ class AccountUsageSummary {
       (networkAccessState ?? '').trim().toLowerCase() == 'paused' &&
       (networkAccessReason ?? '').trim().toLowerCase() == 'quota_exhausted';
 
+  bool get hasRegularSubscriptionExpiryReason => _subscriptionPausedReasons
+      .contains((networkAccessReason ?? '').trim().toLowerCase());
+
   bool get isSubscriptionPaused {
     if (unlimited) return false;
     final state = (networkAccessState ?? '').trim().toLowerCase();
     final plan = (planId ?? '').trim().toUpperCase();
     if (state != 'paused' && plan != 'PAUSED') return false;
     final reason = (networkAccessReason ?? '').trim().toLowerCase();
-    if (_subscriptionPausedReasons.contains(reason)) return true;
+    if (hasRegularSubscriptionExpiryReason) return true;
     return reason.isEmpty && (includedQuotaBytes ?? 0) <= 0 && !isQuotaPaused;
   }
 
   bool get usesDecimalGB =>
-      (pricingRuleVersion ?? '').trim().toLowerCase().startsWith('sandbox_trial:') ||
+      (pricingRuleVersion ?? '')
+          .trim()
+          .toLowerCase()
+          .startsWith('sandbox_trial:') ||
       (sandboxTrial != null && sandboxTrial!.isActive);
 
   DateTime effectiveNow([DateTime? localNow]) =>
@@ -151,9 +159,8 @@ class AccountUsageSummary {
   }) {
     final currentPlan = json['currentPlan'];
     final profile = json['billingProfile'];
-    final pricingRule = profile is Map
-        ? profile['pricingRuleVersion'] as String?
-        : null;
+    final pricingRule =
+        profile is Map ? profile['pricingRuleVersion'] as String? : null;
     final planId = currentPlan is Map ? currentPlan['planId'] as String? : null;
     return AccountUsageSummary(
       accountUuid: json['accountUuid'] as String? ?? '',
@@ -169,7 +176,8 @@ class AccountUsageSummary {
       networkAccessState: json['networkAccessState'] as String?,
       networkAccessReason: json['networkAccessReason'] as String?,
       planId: planId,
-      periodStart: DateTime.tryParse(json['periodStart'] as String? ?? '')?.toUtc(),
+      periodStart:
+          DateTime.tryParse(json['periodStart'] as String? ?? '')?.toUtc(),
       periodEnd: DateTime.tryParse(json['periodEnd'] as String? ?? '')?.toUtc(),
       isOneTimeTrial: json['isOneTimeTrial'] == true,
       pricingRuleVersion: pricingRule,
@@ -267,8 +275,18 @@ class AccountUsageService {
   static DateTime? httpDateParse(String value) {
     final trimmed = value.trim();
     const months = {
-      'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'May': 5, 'Jun': 6,
-      'Jul': 7, 'Aug': 8, 'Sep': 9, 'Oct': 10, 'Nov': 11, 'Dec': 12,
+      'Jan': 1,
+      'Feb': 2,
+      'Mar': 3,
+      'Apr': 4,
+      'May': 5,
+      'Jun': 6,
+      'Jul': 7,
+      'Aug': 8,
+      'Sep': 9,
+      'Oct': 10,
+      'Nov': 11,
+      'Dec': 12,
     };
     final parts = trimmed.split(RegExp(r'[\s:,]+'));
     if (parts.length < 7) return null;

@@ -98,14 +98,14 @@ class AppLocalizations {
       'trialBadgeActive': 'Trial',
       'trialBadgeExpired': 'Ended',
       'trialExpiredQuota':
-          'Trial ended (5.00 GB reached) — remaining traffic cleared to zero and hosted configuration paused.',
+          'Trial allowance (5.00 GB) used up. Hosted connections are paused.',
       'trialExpiredTime':
-          'Trial ended (3 days reached) — remaining traffic cleared to zero and hosted configuration paused.',
+          'Your 3-day trial has ended. Hosted connections are paused.',
       'trialOrRuleHint':
           '3 days or 5.00 GB (5,000,000,000 bytes), whichever comes first — remaining traffic is cleared to zero and hosted configuration is paused; subscribing restores access; self-hosted configs are unaffected.',
       'subscriptionPeriodExpired': 'Current period ended',
       'trialSelfHostedFreeNote':
-          'Subscribing restores hosted access; self-hosted configs are unaffected and remain free.',
+          'Subscribe or renew to restore hosted nodes and allowance. Self-hosted configurations remain free to use.',
       'notifications': 'Notifications',
       'notificationsUnread': 'Notifications: unread quota alert',
       'notificationsEmpty':
@@ -616,21 +616,21 @@ class AppLocalizations {
           'Submit a deletion request for the signed-in workspace account',
       'subscriptionExpired': 'Your subscription has expired. Please renew.',
       'expiredStatus': 'Subscription expired',
-      'renewPlan': 'Renew subscription',
+      'renewPlan': 'Sign in to User Center to view',
       'renewHelp':
-          'Your subscription has expired, so real-time sync is unavailable. Renew your plan, then sync your connections.',
+          'Hosted node sync is paused while your subscription is expired. Renew to sync again.',
       'renewBrowser':
           'Your account subscription has expired, so real-time sync is unavailable. Confirm or restore an active subscription, then sync your connections.',
       'syncUnavailablePlanHint':
-          'Unable to sync managed nodes right now. Saved local configs are unaffected. Retry sync or check your subscription status to renew.',
+          'Unable to sync hosted nodes from the server right now. Saved local configurations are unaffected. Check your network and retry; if your subscription has expired, sign in to User Center to view your status before syncing again.',
       'syncUnavailableBrowserHint':
           'Unable to sync managed nodes right now. Saved local configs are unaffected. If your subscription ended or is paused, check status or restore purchases in the Connector tab and retry sync.',
       'accountUnavailableTitle': 'Traffic allowance unavailable',
       'accountUnavailablePanelDesc':
-          'Your workspace service is currently unavailable because your traffic allowance is exhausted or paused. Visit the subscription panel to check or manage your plan.',
+          'Workspace service is currently unavailable because your traffic allowance is exhausted or paused. Sign in to User Center to view your account and allowance status.',
       'accountUnavailableInfoDesc':
           'Your workspace service is currently unavailable because your traffic allowance is exhausted or paused. Check your synced subscription status in the Connector tab, or restore in-app purchases if applicable.',
-      'accountOpenSubscriptionPanel': 'Open Subscription Panel',
+      'accountOpenSubscriptionPanel': 'Sign in to User Center to view',
       'accountDeletionBody':
           'Submitting a deletion request disables access to this account and signs you out. Your request will be pending while it is processed. Connection configurations saved on this device are kept.',
       'accountDeletionAppleSubscriptionNotice':
@@ -879,12 +879,12 @@ curl -I --proxy socks5h://127.0.0.1:1080 --max-time 15 https://grok.com''',
       'oneTimeTrialCardTitle': '一次性体验额度',
       'trialBadgeActive': '试用中',
       'trialBadgeExpired': '已结束',
-      'trialExpiredQuota': '试用已结束（已满 5.00 GB）：剩余流量已清零，托管配置已暂停。',
-      'trialExpiredTime': '试用已结束（已满 3 天）：剩余流量已清零，托管配置已暂停。',
+      'trialExpiredQuota': '试用流量（5.00 GB）已用完，托管连接已暂停。',
+      'trialExpiredTime': '3 天试用期已结束，托管连接已暂停。',
       'trialOrRuleHint':
           '3 天或 5.00 GB（十进制 5,000,000,000 bytes）任一达到即清零剩余流量并暂停托管配置，开通订阅后恢复（不影响自建配置）。',
       'subscriptionPeriodExpired': '本周期已到期',
-      'trialSelfHostedFreeNote': '开通订阅后恢复托管配置与流量额度；自建配置不受影响，仍可免费使用。',
+      'trialSelfHostedFreeNote': '开通或续订方案后即可恢复托管节点与流量额度；自建配置不受影响，可继续免费使用。',
       'notifications': '通知',
       'notificationsUnread': '通知：有未读额度提醒',
       'notificationsEmpty': '暂无额度提醒。登录并运行应用期间会定期检查。',
@@ -1315,19 +1315,18 @@ curl -I --proxy socks5h://127.0.0.1:1080 --max-time 15 https://grok.com''',
       'accountDeletionSubtitle': '申请永久删除当前登录的工作区账号',
       'subscriptionExpired': '订阅已到期，请续订',
       'expiredStatus': '订阅已到期',
-      'renewPlan': '前往续订',
-      'renewHelp': '订阅到期后，实时同步暂不可用。请续订后在连接器中重新同步节点。',
+      'renewPlan': '登录用户中心查看',
+      'renewHelp': '订阅到期后，托管节点同步暂不可用。续订后即可重新同步节点。',
       'renewBrowser': '当前账号订阅已到期，实时同步暂不可用。请确认或恢复有效订阅后重新同步连接。',
       'syncUnavailablePlanHint':
-          '暂时无法从服务端同步托管节点，本地已保存配置不受影响。请检查网络后重试同步；若订阅已到期，请前往订阅管理续订后再同步。',
+          '暂时无法从服务端同步托管节点，本地已保存配置不受影响。请检查网络后重试同步；若订阅已到期，请登录用户中心查看后重试同步。',
       'syncUnavailableBrowserHint':
           '暂时无法从服务端同步托管节点，本地已保存配置不受影响。若当前订阅已到期或额度已暂停，请在「连接器」页核对订阅状态、恢复购买后重试同步。',
       'accountUnavailableTitle': '流量额度不可用',
-      'accountUnavailablePanelDesc':
-          '由于流量额度已用尽或暂停，工作区服务暂不可用。请前往订阅管理页面查看或处理您的订阅状态。',
+      'accountUnavailablePanelDesc': '由于流量额度已用尽或暂停，工作区服务暂不可用。请登录用户中心查看账号与配额状态。',
       'accountUnavailableInfoDesc':
           '由于流量额度已用尽或暂停，工作区服务暂不可用。请在「连接器」页面核对服务端同步的订阅状态；如为应用内订阅，也可尝试恢复购买。',
-      'accountOpenSubscriptionPanel': '前往订阅管理',
+      'accountOpenSubscriptionPanel': '登录用户中心查看',
       'accountDeletionBody':
           '提交删除申请后，此账号将无法访问，你将退出登录。申请将在处理期间显示为待处理。本机已保存的连接配置会保留。',
       'accountDeletionAppleSubscriptionNotice':

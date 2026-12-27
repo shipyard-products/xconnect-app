@@ -39,12 +39,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your subscription has expired. Please renew.'),
         findsOneWidget);
-    expect(find.text('Renew subscription'), findsOneWidget);
+    expect(find.text('Sign in to User Center to view'), findsNothing);
+    expect(find.text('Renew subscription'), findsNothing);
+    expect(
+      find.text(
+        'Your account subscription has expired, so real-time sync is unavailable. Confirm or restore an active subscription, then sync your connections.',
+      ),
+      findsOneWidget,
+    );
     expect(reauthenticate, findsNothing);
 
     store.recordTransientError(DesktopSyncService.sessionExpiredMessage);
     await tester.pumpAndSettle();
-    expect(find.text('Renew subscription'), findsNothing);
+    expect(find.text('Sign in to User Center to view'), findsNothing);
     expect(reauthenticate, findsOneWidget);
     await tester.ensureVisible(reauthenticate);
     await tester.tap(reauthenticate);

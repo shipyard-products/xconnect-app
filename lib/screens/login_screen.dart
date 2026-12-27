@@ -24,9 +24,15 @@ import '../utils/app_theme.dart';
 import '../utils/global_config.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.onGoHome, this.onImport});
+  const LoginScreen({
+    super.key,
+    this.onGoHome,
+    this.onImport,
+    this.usageService,
+  });
 
   final VoidCallback? onGoHome, onImport;
+  final AccountUsageService? usageService;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -42,7 +48,8 @@ class _LoginScreenState extends State<LoginScreen> {
   });
 
   final _formKey = GlobalKey<FormState>();
-  final _usageService = AccountUsageService();
+  late final AccountUsageService _usageService =
+      widget.usageService ?? AccountUsageService();
   Future<(AccountUsageSummary, int)>? _usage;
   Timer? _usageTimer;
   bool _reauthenticating = false;
@@ -152,39 +159,18 @@ class _LoginScreenState extends State<LoginScreen> {
         final hasError = !isLoading && (snapshot.hasError || usage == null);
         final summary = usage?.$1;
         final used = usage?.$2 ?? 0;
-        final quota = summary?.includedQuotaBytes;
-        final trialExpired = summary != null &&
-            summary.isSandboxTrial &&
-            summary.sandboxTrial != null &&
-            summary.sandboxTrial!.isExpiredAt(summary.effectiveNow());
-        final quotaExhausted = summary != null &&
-            quota != null &&
-            quota > 0 &&
-            used >= quota &&
-            !summary.unlimited;
-        return Column(
-          children: [
-            TrialCountdownCard(
-              collapsible: true,
-              summary: summary,
-              usedBytes: used,
-              isLoading: isLoading,
-              hasError: hasError,
-              showExternalAction: SubscriptionGuidance.allowsExternalPanelLink,
-              onManageOrSubscribe: SubscriptionGuidance.allowsExternalPanelLink
-                  ? () => unawaited(SubscriptionGuidance.openPanel())
-                  : null,
-              onImportSelfHosted: widget.onImport,
-              onRetry: _refreshUsage,
-            ),
-            if (trialExpired || quotaExhausted) ...[
-              const SizedBox(height: 12),
-              _buildSubscriptionGuidanceBanner(
-                context,
-                expired: trialExpired,
-              ),
-            ],
-          ],
+        return TrialCountdownCard(
+          collapsible: true,
+          summary: summary,
+          usedBytes: used,
+          isLoading: isLoading,
+          hasError: hasError,
+          showExternalAction: SubscriptionGuidance.allowsExternalPanelLink,
+          onManageOrSubscribe: SubscriptionGuidance.allowsExternalPanelLink
+              ? () => unawaited(SubscriptionGuidance.openPanel())
+              : null,
+          onImportSelfHosted: widget.onImport,
+          onRetry: _refreshUsage,
         );
       },
     );
