@@ -1,7 +1,11 @@
 # Unreleased
 
-- Fix Linux startup `SIGSEGV` (observed on Fedora 44 GNOME with system `sqlite-libs 3.51.2` vs bundled `sqlite3_flutter_libs 3.52.0`) by preferring the bundled `sqlite3_flutter_libs_plugin.so` symbols via `DynamicLibrary.executable()` and only falling back to `libsqlite3.so.0` when the plugin registrar symbol is absent.
-- Handle `-v` and `--version` flags in `linux/my_application.cc` before D-Bus registration and GTK/Flutter initialization.
+## 1.2.2+55
+
+- Drop bundled `CSQLite.framework` on Darwin (`iOS` and `macOS`) by scoping `sqlite3_flutter_libs` (`plugins/sqlite3_flutter_libs`) to `Android`, `Linux`, and `Windows`, bind `SqliteNodeStore` directly to Apple's system `/usr/lib/libsqlite3.dylib`, remove `NSPrivacyAccessedAPICategoryDiskSpace` (`E174.1`) from `ios/Runner/PrivacyInfo.xcprivacy` and `macos/Runner/PrivacyInfo.xcprivacy`, and add WAL-mode legacy `app.db` upgrade and CRUD regression tests (#434).
+- Add dedicated `PrivacyInfo.xcprivacy` manifests (`1C8F.1`, `C617.1`, `35F9.1`) to `ios/PacketTunnel` and `macos/PacketTunnel`, and wire `macos/Runner/PrivacyInfo.xcprivacy` into `macos/Runner.xcodeproj`'s `Resources` build phase (#434).
+- Fix Linux startup `SIGSEGV` (observed on Fedora 44 GNOME with system `sqlite-libs 3.51.2` vs bundled `sqlite3_flutter_libs 3.52.0`) by preferring the bundled `sqlite3_flutter_libs_plugin.so` symbols via `DynamicLibrary.executable()` and only falling back to `libsqlite3.so.0` when the plugin registrar symbol is absent (#433).
+- Handle `-v` and `--version` flags in `linux/my_application.cc` before D-Bus registration and GTK/Flutter initialization (#433).
 
 ## 1.2.1+54
 

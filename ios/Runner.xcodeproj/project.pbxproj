@@ -25,6 +25,7 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		B15776172EAE4A65ADDE8314 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B15776172EAE4A65ADDE8315 /* PrivacyInfo.xcprivacy */; };
+		B15776182EAE4A65ADDE8316 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B15776192EAE4A65ADDE8317 /* PrivacyInfo.xcprivacy */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		AFEBE41175414AC45106866D /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE1941846EBC7C969B206E56 /* PacketTunnelProvider.swift */; };
 		B405FB6C6BF56AF04090C6BD /* MacosHostApi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC7B897884999801EBADCFE /* MacosHostApi.swift */; };
@@ -108,6 +109,7 @@
 		97C146FB1CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B15776172EAE4A65ADDE8315 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B15776192EAE4A65ADDE8317 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9E9E1B996264BE35CF05F8D7 /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
@@ -254,6 +256,7 @@
 			isa = PBXGroup;
 			children = (
 				068C1F55D46FABD5F1668F55 /* Info.plist */,
+				B15776192EAE4A65ADDE8317 /* PrivacyInfo.xcprivacy */,
 				0B82D9DD0104F4F819204A2E /* PacketTunnel.entitlements */,
 				BE1941846EBC7C969B206E56 /* PacketTunnelProvider.swift */,
 				EF1131BF2E18EA49B610623E /* PacketTunnel-Bridging-Header.h */,
@@ -394,6 +397,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B15776182EAE4A65ADDE8316 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

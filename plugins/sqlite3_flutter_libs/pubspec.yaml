@@ -1,0 +1,26 @@
+name: sqlite3_flutter_libs
+description: >-
+  Bundles native sqlite3 libraries on Android, Linux, and Windows while
+  omitting Darwin (iOS and macOS) so Apple targets use system libsqlite3.dylib
+  without embedding CSQLite.framework.
+version: 0.5.42
+publish_to: none
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.7.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: eu.simonbinder.sqlite3_flutter_libs
+        pluginClass: Sqlite3FlutterLibsPlugin
+      linux:
+        pluginClass: Sqlite3FlutterLibsPlugin
+      windows:
+        pluginClass: Sqlite3FlutterLibsPlugin
