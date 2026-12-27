@@ -1,0 +1,2 @@
+// Explicit opt-in for local UI tests only. Never include in Release.xcconfig.
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) XCONNECT_UI_AUTOMATION
