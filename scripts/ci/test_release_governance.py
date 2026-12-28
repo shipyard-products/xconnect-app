@@ -1120,7 +1120,7 @@ class ReleaseGovernanceTests(unittest.TestCase):
                 self.assertEqual(ok_report["status"], "passed", msg=f"Errors: {ok_report['errors']}")
 
                 # 2. Tamper ACTUAL downloadable binary on CN mirror while keeping CN matrix.json untouched!
-                cn_win_zip = cn_root / "releases" / "xconnect" / self.release_tag / "xconnect-windows.zip"
+                cn_win_zip = cn_root / "releases" / "xconnect" / self.release_tag / f"xconnect-windows-{self.release_tag}.zip"
                 cn_win_zip.write_bytes(cn_win_zip.read_bytes() + b"CORRUPTED_MIRROR_BYTE")
 
                 bad_report = vdc.verify_distribution_consistency(
@@ -1137,7 +1137,7 @@ class ReleaseGovernanceTests(unittest.TestCase):
                     retries=0,
                 )
                 self.assertEqual(bad_report["status"], "failed")
-                self.assertTrue(any("mirror[cn]: downloaded artifact 'xconnect-windows.zip' mismatch" in e for e in bad_report["errors"]))
+                self.assertTrue(any(f"mirror[cn]: downloaded artifact 'xconnect-windows-{self.release_tag}.zip' mismatch" in e for e in bad_report["errors"]))
                 self.assertTrue(any("cross_channel_hash_divergence" in e for e in bad_report["errors"]))
             finally:
                 server.shutdown()

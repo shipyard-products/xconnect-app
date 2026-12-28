@@ -46,7 +46,6 @@ EXACT_CLASSIFICATIONS: dict[str, PackageClassification] = {
     "xconnect-macos-x64.dmg": PackageClassification("macos", "dmg", "x64", True, "end_user", 11),
     "xconnect.dmg": PackageClassification("macos", "dmg", "arm64", True, "end_user", 10),
     "xconnect-x86_64.dmg": PackageClassification("macos", "dmg", "x86_64", True, "end_user", 12),
-    "xconnect-windows-portable.exe": PackageClassification("windows", "exe", "x64", True, "end_user", 5),
     "xconnect-windows.msi": PackageClassification("windows", "msi", "x64", True, "end_user", 10),
     "xconnect-windows.zip": PackageClassification("windows", "zip", "x64", False, "end_user", 20),
     "xconnect-linux-amd64.deb": PackageClassification("linux", "deb", "amd64", True, "end_user", 10),
@@ -55,6 +54,27 @@ EXACT_CLASSIFICATIONS: dict[str, PackageClassification] = {
     "app-release.apk": PackageClassification("android", "apk", "universal", True, "end_user", 10),
     "xconnect.ipa": PackageClassification("ios", "ipa", "arm64", False, "sideload", 10),
 }
+
+COMPOUND_EXTENSIONS = (".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst")
+
+
+def tagged_package_name(name: str, tag: str) -> str:
+    """Append -{tag} before the archive extension when not already present."""
+    clean_tag = tag.strip()
+    if not clean_tag:
+        return name
+    lower = name.lower()
+    for ext in COMPOUND_EXTENSIONS:
+        if lower.endswith(ext):
+            stem = name[: -len(ext)]
+            suffix = name[-len(ext) :]
+            break
+    else:
+        path = Path(name)
+        stem, suffix = path.stem, path.suffix
+    if stem.endswith(f"-{clean_tag}") or clean_tag in stem:
+        return name
+    return f"{stem}-{clean_tag}{suffix}"
 
 SNAPSHOT_DMG_RE = re.compile(r"^xconnect-latest-[0-9a-f]+(?:-x86_64)?\.dmg$", re.IGNORECASE)
 
@@ -243,15 +263,16 @@ def build_release_matrix(args: argparse.Namespace) -> dict[str, Any]:
     checksum_lines: list[str] = []
 
     for src, classification, digest, size in staged_candidates:
-        dest = tag_dir / src.name
+        staged_name = tagged_package_name(src.name, args.tag)
+        dest = tag_dir / staged_name
         if src.resolve() != dest.resolve():
             shutil.copy2(src, dest)
-        checksum_lines.append(f"{digest}  {src.name}")
+        checksum_lines.append(f"{digest}  {staged_name}")
         pkg = {
-            "name": src.name,
+            "name": staged_name,
             "format": classification.fmt,
             "arch": classification.arch,
-            "path": f"{prefix}/{src.name}",
+            "path": f"{prefix}/{staged_name}",
             "size": size,
             "sha256": digest,
             "primary": classification.primary,

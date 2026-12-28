@@ -22,7 +22,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from build_release_matrix import classify_artifact  # noqa: E402
+from build_release_matrix import classify_artifact, tagged_package_name  # noqa: E402
 from release_governance_spec import atomic_write_json, utc_now_iso  # noqa: E402
 from release_manifest import _commits_compatible  # noqa: E402
 
@@ -147,14 +147,17 @@ def _expected_artifacts_from_manifest(
     public_only: bool = False,
 ) -> dict[str, dict[str, Any]]:
     expected: dict[str, dict[str, Any]] = {}
+    tag = str(manifest.get("releaseTag", ""))
     for art in manifest.get("artifacts") or []:
         if not isinstance(art, dict) or not art.get("name"):
             continue
-        name = str(art["name"])
-        if public_only and classify_artifact(name) is None:
+        raw_name = str(art["name"])
+        if public_only and classify_artifact(raw_name) is None:
             continue
+        name = tagged_package_name(raw_name, tag) if public_only else raw_name
         expected[name] = {
             "name": name,
+            "sourceName": raw_name,
             "sha256": str(art["sha256"]).lower(),
             "size": int(art["size"]),
             "channel": str(art.get("channel", "")),
@@ -275,7 +278,8 @@ def verify_mirror(
             )
         remote_arts = {str(a["name"]): str(a["sha256"]).lower() for a in remote_manifest.get("artifacts") or []}
         for art_name, exp in sorted(expected_public.items()):
-            if remote_arts.get(art_name) != exp["sha256"]:
+            lookup_name = exp.get("sourceName", art_name)
+            if remote_arts.get(lookup_name) != exp["sha256"]:
                 errors.append(
                     f"mirror[{name}]: remote release-manifest.json hash mismatch for '{art_name}'"
                 )
