@@ -107,7 +107,7 @@ class BuildReleaseMatrixTests(unittest.TestCase):
             self.assertEqual([pkg["name"] for pkg in platforms["windows"]["packages"]], ["xconnect-windows-v1.1.8.msi", "xconnect-windows-v1.1.8.zip"])
             self.assertEqual([pkg["name"] for pkg in platforms["linux"]["packages"]], ["xconnect-linux-amd64-v1.1.8.deb", "xconnect-linux-x86_64-v1.1.8.rpm", "xconnect-linux-x64-v1.1.8.tar.gz"])
             self.assertEqual(platforms["ios"]["packages"][0]["audience"], "sideload")
-            self.assertEqual([pkg["name"] for pkg in platforms["android"]["packages"]], ["app-release-v1.1.8.apk"])
+            self.assertEqual([pkg["name"] for pkg in platforms["android"]["packages"]], ["xconnect-v1.1.8.apk"])
             self.assertTrue(platforms["macos"]["packages"][0]["githubUrl"].endswith("/v1.1.8/xconnect.dmg"))
 
             # 2. Publish latest on top of existing matrix -> must preserve channels.stable

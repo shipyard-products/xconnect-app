@@ -58,8 +58,14 @@ EXACT_CLASSIFICATIONS: dict[str, PackageClassification] = {
 COMPOUND_EXTENSIONS = (".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst")
 
 
+TAGGED_NAME_BASE_OVERRIDES: dict[str, str] = {
+    "app-release.apk": "xconnect.apk",
+}
+
+
 def tagged_package_name(name: str, tag: str) -> str:
     """Append -{tag} before the archive extension when not already present."""
+    name = TAGGED_NAME_BASE_OVERRIDES.get(name, name)
     clean_tag = tag.strip()
     if not clean_tag:
         return name
