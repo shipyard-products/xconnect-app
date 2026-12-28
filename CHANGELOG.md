@@ -1,5 +1,10 @@
 # Unreleased
 
+## 1.2.2+56
+
+- Rename synced CDN/matrix release packages to include the release tag (`xconnect-{tag}.dmg`, `xconnect-{tag}.ipa`, `xconnect-{tag}.apk`, `xconnect-windows-{tag}.msi`, `xconnect-windows-{tag}.zip`, `xconnect-linux-amd64-{tag}.deb`, `xconnect-linux-x86_64-{tag}.rpm`, `xconnect-linux-x64-{tag}.tar.gz`).
+- Remove `xconnect-windows-portable.exe` from direct release downloads and matrix publishing.
+
 ## 1.2.2+55
 
 - Drop bundled `CSQLite.framework` on Darwin (`iOS` and `macOS`) by scoping `sqlite3_flutter_libs` (`plugins/sqlite3_flutter_libs`) to `Android`, `Linux`, and `Windows`, bind `SqliteNodeStore` directly to Apple's system `/usr/lib/libsqlite3.dylib`, remove `NSPrivacyAccessedAPICategoryDiskSpace` (`E174.1`) from `ios/Runner/PrivacyInfo.xcprivacy` and `macos/Runner/PrivacyInfo.xcprivacy`, and add WAL-mode legacy `app.db` upgrade and CRUD regression tests (#434).
