@@ -104,7 +104,8 @@ def build_table(repo: str, tag: str, assets: dict[str, str]) -> str:
     )
     windows_msi = find_first(assets, lambda name: name.endswith(".msi"))
     android_apk = find_first(
-        assets, lambda name: name.startswith("app-release") and name.endswith(".apk")
+        assets,
+        lambda name: (name.startswith("app-release") or name.startswith("xconnect")) and name.endswith(".apk"),
     )
     ios_ipa = find_first(assets, lambda name: name.endswith(".ipa"))
 
