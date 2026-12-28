@@ -89,25 +89,26 @@ class BuildReleaseMatrixTests(unittest.TestCase):
             self.assertIn("SHA256SUMS.txt", staged_names)
             self.assertIn("matrix.json", staged_names)
 
-            # Verify SHA256SUMS matches staged dmg
-            expected_dmg_sha = hashlib.sha256((tag_dir / "xconnect.dmg").read_bytes()).hexdigest()
+            # Verify SHA256SUMS matches staged tag-versioned dmg
+            expected_dmg_sha = hashlib.sha256((tag_dir / "xconnect-v1.1.8.dmg").read_bytes()).hexdigest()
             sums = (tag_dir / "SHA256SUMS.txt").read_text(encoding="utf-8")
-            self.assertIn(f"{expected_dmg_sha}  xconnect.dmg", sums)
+            self.assertIn(f"{expected_dmg_sha}  xconnect-v1.1.8.dmg", sums)
 
             # Verify platform package classifications
             platforms = {p["id"]: p for p in stable_doc["channels"]["stable"]["platforms"]}
             self.assertEqual(
                 [pkg["name"] for pkg in platforms["macos"]["packages"]],
-                ["xconnect.dmg"],
+                ["xconnect-v1.1.8.dmg"],
             )
             self.assertEqual(
                 [pkg["arch"] for pkg in platforms["macos"]["packages"]],
                 ["arm64"],
             )
-            self.assertEqual([pkg["name"] for pkg in platforms["windows"]["packages"]], ["xconnect-windows.msi", "xconnect-windows.zip"])
-            self.assertEqual([pkg["name"] for pkg in platforms["linux"]["packages"]], ["xconnect-linux-amd64.deb", "xconnect-linux-x86_64.rpm", "xconnect-linux-x64.tar.gz"])
+            self.assertEqual([pkg["name"] for pkg in platforms["windows"]["packages"]], ["xconnect-windows-v1.1.8.msi", "xconnect-windows-v1.1.8.zip"])
+            self.assertEqual([pkg["name"] for pkg in platforms["linux"]["packages"]], ["xconnect-linux-amd64-v1.1.8.deb", "xconnect-linux-x86_64-v1.1.8.rpm", "xconnect-linux-x64-v1.1.8.tar.gz"])
             self.assertEqual(platforms["ios"]["packages"][0]["audience"], "sideload")
-            self.assertEqual([pkg["name"] for pkg in platforms["android"]["packages"]], ["app-release.apk"])
+            self.assertEqual([pkg["name"] for pkg in platforms["android"]["packages"]], ["app-release-v1.1.8.apk"])
+            self.assertTrue(platforms["macos"]["packages"][0]["githubUrl"].endswith("/v1.1.8/xconnect.dmg"))
 
             # 2. Publish latest on top of existing matrix -> must preserve channels.stable
             existing_copy = tmp_path / "existing.json"

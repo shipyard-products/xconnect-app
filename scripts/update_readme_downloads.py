@@ -82,20 +82,30 @@ def format_links(assets: dict[str, str], names: list[tuple[str, str | None]]) ->
 
 
 def build_table(repo: str, tag: str, assets: dict[str, str]) -> str:
-    macos_intel_name = "xconnect-macos-x64.dmg"
-    macos_intel_dmg = find_first(assets, lambda name: name == macos_intel_name)
-    macos_dmg = find_first(
-        assets, lambda name: name.endswith(".dmg") and name != macos_intel_name
+    macos_intel_dmg = find_first(
+        assets, lambda name: name.startswith("xconnect-macos-x64") and name.endswith(".dmg")
     )
-    linux_tar = find_first(assets, lambda name: name == "xconnect-linux-x64.tar.gz")
-    linux_zip = find_first(assets, lambda name: name == "xconnect-linux.zip")
+    macos_dmg = find_first(
+        assets,
+        lambda name: name.endswith(".dmg") and not name.startswith("xconnect-macos-x64"),
+    )
+    linux_tar = find_first(
+        assets, lambda name: name.startswith("xconnect-linux-x64") and name.endswith(".tar.gz")
+    )
+    linux_zip = find_first(
+        assets, lambda name: name.startswith("xconnect-linux") and name.endswith(".zip")
+    )
     linux_appimage = find_first(assets, lambda name: name.endswith(".AppImage"))
     linux_deb = find_first(assets, lambda name: name.endswith(".deb"))
     linux_rpm = find_first(assets, lambda name: name.endswith(".rpm"))
-    windows_portable = find_first(assets, lambda name: name == "xconnect-windows-portable.exe")
-    windows_zip = find_first(assets, lambda name: name == "xconnect-windows.zip")
+    windows_portable = None
+    windows_zip = find_first(
+        assets, lambda name: name.startswith("xconnect-windows") and name.endswith(".zip")
+    )
     windows_msi = find_first(assets, lambda name: name.endswith(".msi"))
-    android_apk = find_first(assets, lambda name: name == "app-release.apk")
+    android_apk = find_first(
+        assets, lambda name: name.startswith("app-release") and name.endswith(".apk")
+    )
     ios_ipa = find_first(assets, lambda name: name.endswith(".ipa"))
 
     rows = [
