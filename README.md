@@ -50,13 +50,13 @@ make build-macos-arm64
 <!-- SUPPORT_MATRIX:START -->
 | 平台 | 架构 | 测试状态 | 下载 | 应用商店 |
 |------|------|----------|------|----------|
-| macOS   | arm64 | ✅ 已测试 | [DMG](https://github.com/shipyard-products/xconnect-app/releases/download/v1.2.2-58/xconnect.dmg) | [TestFlight 加入公测](https://testflight.apple.com/join/5gPuRsBr) |
-| Linux   | x64   | ✅ 已测试 | [DEB](https://github.com/shipyard-products/xconnect-app/releases/download/v1.2.2-58/xconnect-linux-amd64.deb) / [RPM](https://github.com/shipyard-products/xconnect-app/releases/download/v1.2.2-58/xconnect-linux-x86_64.rpm) / [AppImage](https://github.com/shipyard-products/xconnect-app/releases/download/v1.2.2-58/xconnect-linux.AppImage) / [TAR.GZ](https://github.com/shipyard-products/xconnect-app/releases/download/v1.2.2-58/xconnect-linux-x64.tar.gz) / [ZIP](https://github.com/shipyard-products/xconnect-app/releases/download/v1.2.2-58/xconnect-linux.zip) | Ubuntu PPA（预留） / OpenBuild（预留） |
-| Windows | x64   | ✅ 已测试 | [ZIP](https://github.com/shipyard-products/xconnect-app/releases/download/v1.2.2-58/xconnect-windows.zip) / [MSI](https://github.com/shipyard-products/xconnect-app/releases/download/v1.2.2-58/xconnect-windows.msi) | [Microsoft Store](https://apps.microsoft.com/detail/9mx4zclgfk5h) |
-| Android | arm64 | ✅ 已测试 | [APK](https://github.com/shipyard-products/xconnect-app/releases/download/v1.2.2-58/app-release.apk) | [Google Play 加入公测](https://play.google.com/apps/testing/plus.svc.xconnect) |
-| iOS | arm64     | ✅ 已测试 | [IPA](https://github.com/shipyard-products/xconnect-app/releases/download/v1.2.2-58/xconnect.ipa) | [TestFlight 加入公测](https://testflight.apple.com/join/5gPuRsBr) |
+| macOS   | arm64 | ✅ 已测试 | [DMG](https://github.com/shipyard-products/xconnect-app/releases/download/latest-52512369047-a4256e7/xconnect.dmg) | [TestFlight 加入公测](https://testflight.apple.com/join/5gPuRsBr) |
+| Linux   | x64   | ✅ 已测试 | [DEB](https://github.com/shipyard-products/xconnect-app/releases/download/latest-52512369047-a4256e7/xconnect-linux-amd64.deb) / [RPM](https://github.com/shipyard-products/xconnect-app/releases/download/latest-52512369047-a4256e7/xconnect-linux-x86_64.rpm) / [AppImage](https://github.com/shipyard-products/xconnect-app/releases/download/latest-52512369047-a4256e7/xconnect-linux.AppImage) / [TAR.GZ](https://github.com/shipyard-products/xconnect-app/releases/download/latest-52512369047-a4256e7/xconnect-linux-x64.tar.gz) / [ZIP](https://github.com/shipyard-products/xconnect-app/releases/download/latest-52512369047-a4256e7/xconnect-linux.zip) | Ubuntu PPA（预留） / OpenBuild（预留） |
+| Windows | x64   | ✅ 已测试 | [ZIP](https://github.com/shipyard-products/xconnect-app/releases/download/latest-52512369047-a4256e7/xconnect-windows.zip) / [MSI](https://github.com/shipyard-products/xconnect-app/releases/download/latest-52512369047-a4256e7/xconnect-windows.msi) | [Microsoft Store](https://apps.microsoft.com/detail/9mx4zclgfk5h) |
+| Android | arm64 | ✅ 已测试 | [APK](https://github.com/shipyard-products/xconnect-app/releases/download/latest-52512369047-a4256e7/app-release.apk) | [Google Play 加入公测](https://play.google.com/apps/testing/plus.svc.xconnect) |
+| iOS | arm64     | ✅ 已测试 | [IPA](https://github.com/shipyard-products/xconnect-app/releases/download/latest-52512369047-a4256e7/xconnect.ipa) | [TestFlight 加入公测](https://testflight.apple.com/join/5gPuRsBr) |
 
-> 自动更新：当前下载链接指向 GitHub Release [`v1.2.2-58`](https://github.com/shipyard-products/xconnect-app/releases/tag/v1.2.2-58).
+> 自动更新：当前下载链接指向 GitHub Release [`latest-52512369047-a4256e7`](https://github.com/shipyard-products/xconnect-app/releases/tag/latest-52512369047-a4256e7).
 <!-- SUPPORT_MATRIX:END -->
 
 All download buttons currently point to the latest GitHub release page.
