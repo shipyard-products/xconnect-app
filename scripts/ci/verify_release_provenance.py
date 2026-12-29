@@ -516,6 +516,48 @@ def _extract_embedded_zip_from_pe(blob: bytes) -> dict[str, tuple[int, str]] | N
             continue
 
 
+def _verify_appimage_blob(
+    *,
+    artifact_name: str,
+    blob: bytes,
+    upstream_files: dict[str, tuple[int, str]],
+    variant: str,
+    allowed_diffs: list[str],
+) -> list[str]:
+    errors: list[str] = []
+    if not blob.startswith(b"\x7fELF"):
+        return [f"invalid_appimage: '{artifact_name}' lacks ELF header"]
+    # AppImage type 2 embeds a SquashFS image ("hsqs") after the ELF runtime
+    if b"hsqs" not in blob:
+        errors.append("invalid_appimage: SquashFS payload signature ('hsqs') not found")
+    if shutil.which("unsquashfs"):
+        sq_off = blob.find(b"hsqs")
+        if sq_off != -1:
+            with tempfile.TemporaryDirectory() as tmp:
+                sq_file = Path(tmp) / "payload.sqfs"
+                sq_file.write_bytes(blob[sq_off:])
+                out_dir = Path(tmp) / "root"
+                proc = subprocess.run(
+                    ["unsquashfs", "-d", str(out_dir), str(sq_file)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if proc.returncode == 0 and out_dir.is_dir():
+                    _, extracted = _read_dir_contents(out_dir)
+                    mapped = _remap_appimage_files(extracted, upstream_files)
+                    errors.extend(
+                        _compare_packaged_files_against_bundle(
+                            packaged_files=mapped,
+                            upstream_files=upstream_files,
+                            platform="linux",
+                            variant=variant,
+                            allowed_diffs=allowed_diffs,
+                        )
+                    )
+    return errors
+
+
 def _remap_appimage_files(
     extracted: dict[str, tuple[int, str]],
     upstream_files: dict[str, tuple[int, str]],
@@ -959,7 +1001,17 @@ def _verify_linux_artifact(
     if fmt == "tar.gz":
         if not tarfile.is_tarfile(artifact):
             return [f"invalid_tar_gz: '{artifact.name}' is not a valid tar.gz archive"]
-        _, files = _read_tar_contents(artifact)
+        raw_map, files = _read_tar_contents(artifact)
+        if len(files) == 1:
+            only_name = next(iter(files))
+            if only_name.lower().endswith(".appimage"):
+                return _verify_appimage_blob(
+                    artifact_name=f"{artifact.name}!{only_name}",
+                    blob=raw_map[only_name],
+                    upstream_files=upstream_files,
+                    variant=variant,
+                    allowed_diffs=allowed_diffs,
+                )
         errors.extend(
             _compare_packaged_files_against_bundle(
                 packaged_files=files,
@@ -1022,38 +1074,13 @@ def _verify_linux_artifact(
         return errors
 
     if fmt == "appimage":
-        blob = artifact.read_bytes()
-        if not blob.startswith(b"\x7fELF"):
-            return [f"invalid_appimage: '{artifact.name}' lacks ELF header"]
-        # AppImage type 2 embeds a SquashFS image ("hsqs") after the ELF runtime
-        if b"hsqs" not in blob:
-            errors.append("invalid_appimage: SquashFS payload signature ('hsqs') not found")
-        if shutil.which("unsquashfs"):
-            sq_off = blob.find(b"hsqs")
-            if sq_off != -1:
-                with tempfile.TemporaryDirectory() as tmp:
-                    sq_file = Path(tmp) / "payload.sqfs"
-                    sq_file.write_bytes(blob[sq_off:])
-                    out_dir = Path(tmp) / "root"
-                    proc = subprocess.run(
-                        ["unsquashfs", "-d", str(out_dir), str(sq_file)],
-                        capture_output=True,
-                        text=True,
-                        check=False,
-                    )
-                    if proc.returncode == 0 and out_dir.is_dir():
-                        _, extracted = _read_dir_contents(out_dir)
-                        mapped = _remap_appimage_files(extracted, upstream_files)
-                        errors.extend(
-                            _compare_packaged_files_against_bundle(
-                                packaged_files=mapped,
-                                upstream_files=upstream_files,
-                                platform="linux",
-                                variant=variant,
-                                allowed_diffs=allowed_diffs,
-                            )
-                        )
-        return errors
+        return _verify_appimage_blob(
+            artifact_name=artifact.name,
+            blob=artifact.read_bytes(),
+            upstream_files=upstream_files,
+            variant=variant,
+            allowed_diffs=allowed_diffs,
+        )
 
     return [f"unsupported_linux_format: '{fmt}'"]
 
