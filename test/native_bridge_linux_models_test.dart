@@ -20,6 +20,14 @@ void main() {
     expect(NativeBridge.supportsLinuxTrayForSessionType('x11'), isTrue);
     expect(NativeBridge.supportsLinuxTrayForSessionType(' X11 '), isTrue);
     expect(NativeBridge.supportsLinuxTrayForSessionType('wayland'), isFalse);
+    expect(
+      NativeBridge.supportsLinuxTrayForSessionType('wayland', desktop: 'KDE'),
+      isTrue,
+    );
+    expect(
+      NativeBridge.supportsLinuxTrayForSessionType('wayland', desktop: 'GNOME'),
+      isFalse,
+    );
     expect(NativeBridge.supportsLinuxTrayForSessionType(null), isFalse);
   });
 }

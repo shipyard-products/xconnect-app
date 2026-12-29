@@ -207,3 +207,23 @@ User-Agent、屏幕尺寸、字体样本以及 Canvas、WebGL、音频、WebRTC 
 ## Disconnecting a system VPN
 
 Use Disconnect in XConnect. The app waits for the platform to confirm that it released the tunnel. If disconnect cannot be confirmed, XConnect keeps showing the latest connection state so you can retry.
+
+### Quit on desktop
+
+- **GNOME** — Choose **Quit** in the XConnect window or press **Ctrl+Q**. The window close button keeps the session running in the background.
+- **KDE Plasma** — Use **Quit** in the system tray or the XConnect window. **Ctrl+Q** is also available.
+- **Windows** — Choose **Quit & Stop Acceleration** in the notification area, including the overflow menu. **Close window** from the taskbar uses the same shutdown path.
+- **macOS** — Quit from the menu bar, the Dock, or with **Command-Q**.
+
+For Linux System VPN, launch the installed RPM or DEB as your desktop user. GNOME and KDE display a Polkit dialog for the tunnel helper. If you cancel, you can retry from XConnect. If the app reports missing authorization prerequisites, check the installed package and the desktop session's Polkit agent.
+
+### Desktop verification baseline
+
+| System | Sessions and checks |
+| --- | --- |
+| Fedora 44 and 45 | GNOME and KDE Plasma, official RPM |
+| Ubuntu 26.04 LTS | GNOME and KDE Plasma, official DEB |
+| macOS 27 | Menu bar, Dock, and Command-Q |
+| Windows 10 and 11 | Notification area, Explorer restart, and taskbar Close window |
+
+On Linux, verify both approval and cancellation from the desktop authentication dialog while XConnect runs as a regular user. After cancelling, retry and confirm the tunnel comes up with working HTTPS. After quitting, confirm the interface, routes and DNS are released. Reopen from the app menu and verify the existing profile remains usable. Check `coredumpctl` for new XConnect crashes. On Windows and macOS, verify exit with the tunnel connected, then reopen and verify the existing profile.

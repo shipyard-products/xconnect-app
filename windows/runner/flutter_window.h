@@ -72,6 +72,8 @@ class FlutterWindow : public Win32Window {
   std::wstring WideFromUtf8(const std::string& utf8_text) const;
 
   NOTIFYICONDATA nid_{};
+  UINT taskbar_created_message_ = 0;
+  bool tray_available_ = false;
   TrayMenuState tray_menu_state_{};
   bool quit_pending_ = false;
   bool quit_native_fallback_ = false;

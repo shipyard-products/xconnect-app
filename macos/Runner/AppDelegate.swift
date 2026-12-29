@@ -28,6 +28,7 @@ class AppDelegate: FlutterAppDelegate {
   private var nativeChannel: FlutterMethodChannel?
   private var menuState = MenuState()
   private var menuLanguage: MenuLanguage = .zh
+  private var quitPending = false
 
   private var statusLineItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
   private var nodeLineItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -86,8 +87,27 @@ class AppDelegate: FlutterAppDelegate {
     super.applicationDidFinishLaunching(notification)
   }
 
-  override func applicationWillTerminate(_ notification: Notification) {
-    // Rely on Dart FFI to stop node service if needed, or it simply exits with the app.
+  override func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    if quitPending { return .terminateLater }
+    guard let channel = nativeChannel else { return .terminateNow }
+
+    quitPending = true
+    channel.invokeMethod("prepareDesktopQuit", arguments: nil) { [weak self] result in
+      DispatchQueue.main.async {
+        guard let self = self else { return }
+        self.quitPending = false
+        let ready = (result as? Bool) == true
+        sender.reply(toApplicationShouldTerminate: ready)
+        if !ready {
+          let alert = NSAlert()
+          alert.messageText = self.menuLanguage == .zh
+            ? "无法安全退出 XConnect，请重试。"
+            : "XConnect could not quit safely. Try again."
+          alert.runModal()
+        }
+      }
+    }
+    return .terminateLater
   }
 
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -254,16 +274,6 @@ class AppDelegate: FlutterAppDelegate {
   }
 
   @objc private func quitAndStopAcceleration() {
-    if menuState.connected {
-      notifyFlutterMenuAction(action: "stopAcceleration", payload: [
-        "nodeName": menuState.nodeName == "-" ? "" : menuState.nodeName,
-        "proxyMode": menuState.proxyMode.rawValue,
-      ])
-      DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-        NSApp.terminate(nil)
-      }
-      return
-    }
     NSApp.terminate(nil)
   }
 

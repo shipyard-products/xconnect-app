@@ -47,7 +47,7 @@ class NativeBridge {
   static String? _mobileActiveNodeName;
   static TrafficMode? _lastCompiledTunnelMode;
   static String? _darwinAppGroupPathCache;
-  static bool _windowsQuitPending = false;
+  static bool _desktopQuitPending = false;
   static Future<void> _connectionLifecycleQueue = Future<void>.value();
 
   static final bool _useFfi = Platform.isWindows ||
@@ -158,6 +158,16 @@ class NativeBridge {
     if (!Platform.isLinux) {
       return <String, dynamic>{'ok': false, 'message': '当前平台暂不支持'};
     }
+    final request =
+        jsonEncode(<String, dynamic>{'action': action, ...?payload});
+    if (action == 'startTunnelHelper' || action == 'stopTunnelHelper') {
+      // Polkit may wait for the desktop authentication dialog.
+      return Isolate.run(() => _callLinuxDesktopCommand(request));
+    }
+    return _callLinuxDesktopCommand(request);
+  }
+
+  static Map<String, dynamic> _callLinuxDesktopCommand(String request) {
     final command = _ffi.desktopIntegrationCommand;
     if (command == null) {
       return <String, dynamic>{
@@ -165,8 +175,7 @@ class NativeBridge {
         'message': '当前运行时不支持 Linux 桌面集成',
       };
     }
-    final request = <String, dynamic>{'action': action, ...?payload};
-    final requestPtr = jsonEncode(request).toNativeUtf8();
+    final requestPtr = request.toNativeUtf8();
     try {
       final resPtr = command(requestPtr.cast());
       final response = resPtr.cast<Utf8>().toDartString();
@@ -192,6 +201,7 @@ class NativeBridge {
     if (_useFfi &&
         supportsLinuxTrayForSessionType(
           Platform.environment['XDG_SESSION_TYPE'],
+          desktop: Platform.environment['XDG_CURRENT_DESKTOP'],
         )) {
       try {
         _ffi.initTray?.call();
@@ -199,11 +209,14 @@ class NativeBridge {
     }
   }
 
-  /// The current Linux tray implementation restores windows through X11.
-  /// Wayland sessions use normal dock minimization so the app cannot become
-  /// permanently hidden after the window is minimized.
-  static bool supportsLinuxTrayForSessionType(String? sessionType) {
-    return sessionType?.trim().toLowerCase() == 'x11';
+  /// KDE provides a StatusNotifier host on Wayland. Other Wayland desktops
+  /// use the in-window Quit action when they have no tray support.
+  static bool supportsLinuxTrayForSessionType(String? sessionType,
+      {String? desktop}) {
+    final session = sessionType?.trim().toLowerCase();
+    return session == 'x11' ||
+        (session == 'wayland' &&
+            (desktop ?? '').toLowerCase().split(':').contains('kde'));
   }
 
   static Future<LinuxDesktopIntegrationStatus>
@@ -236,13 +249,6 @@ class NativeBridge {
     if (!Platform.isLinux) return false;
     final response = await _invokeLinuxDesktopCommand('isAutostartEnabled');
     return response['autostartEnabled'] == true;
-  }
-
-  static Future<String> ensureLinuxTunnelPrivileges() async {
-    if (!Platform.isLinux) return '当前平台暂不支持';
-    final response = await _invokeLinuxDesktopCommand('ensureTunnelPrivileges');
-    return (response['message'] as String?) ??
-        ((response['ok'] == true) ? 'success' : '操作失败');
   }
 
   static Future<void> _notifyLinuxDesktop(String title, String body) async {
@@ -362,7 +368,11 @@ class NativeBridge {
   }
 
   static Future<String> _startNodeForTunnelInternal(String nodeName) async {
-    if (_windowsQuitPending) return '启动失败: windows_exit_pending';
+    if (_desktopQuitPending) {
+      return Platform.isWindows
+          ? '启动失败: windows_exit_pending'
+          : '启动失败: desktop_exit_pending';
+    }
     final node = VpnConfig.getNodeByName(nodeName);
     if (node == null) return '未知节点: $nodeName';
     if (!VpnConfig.canUseNode(node)) return 'Connection is not authorized';
@@ -494,7 +504,11 @@ class NativeBridge {
         if (pinning.failures.isNotEmpty) {
           throw _TunnelEndpointPinningException(pinning.failures);
         }
-        if (_windowsQuitPending) return '启动失败: windows_exit_pending';
+        if (_desktopQuitPending) {
+          return Platform.isWindows
+              ? '启动失败: windows_exit_pending'
+              : '启动失败: desktop_exit_pending';
+        }
         final configJson = jsonEncode(pinning.config);
         final result = await Isolate.run(() => startXray(configJson));
         if (!result.toLowerCase().startsWith('success')) {
@@ -534,10 +548,10 @@ class NativeBridge {
     // ── Linux: FFI → startXray with TUN inbound (xray-core tun2socks) ────
     if (Platform.isLinux) {
       try {
-        final privilegeMessage = await ensureLinuxTunnelPrivileges();
-        if (!privilegeMessage.toLowerCase().contains('ready') &&
-            !privilegeMessage.toLowerCase().contains('success')) {
-          return '启动失败: $privilegeMessage';
+        final privileges =
+            await _invokeLinuxDesktopCommand('ensureTunnelPrivileges');
+        if (privileges['ok'] != true) {
+          return '启动失败: ${privileges['message'] ?? 'tunnel privileges unavailable'}';
         }
         await _stopOtherRunningNodes(nodeName);
         if (!_useFfi) return '启动失败: FFI 不可用';
@@ -655,7 +669,11 @@ class NativeBridge {
   }
 
   static Future<String> _startNodeServiceInternal(String nodeName) async {
-    if (_windowsQuitPending) return '启动失败: windows_exit_pending';
+    if (_desktopQuitPending) {
+      return Platform.isWindows
+          ? '启动失败: windows_exit_pending'
+          : '启动失败: desktop_exit_pending';
+    }
     final node = VpnConfig.getNodeByName(nodeName);
     if (node == null) return '未知节点: $nodeName';
     if (!VpnConfig.canUseNode(node)) return 'Connection is not authorized';
@@ -849,17 +867,69 @@ class NativeBridge {
     _nativeMenuActionHandler = onAction;
     _channel.setMethodCallHandler((call) async {
       if (Platform.isWindows && call.method == 'prepareWindowsQuit') {
-        _windowsQuitPending = true;
+        _desktopQuitPending = true;
         final stopped = await _runSerializedConnectionOp(
           _stopNodeForTunnelInternal,
         );
         if (!isStopAccepted(stopped)) {
-          _windowsQuitPending = false;
+          _desktopQuitPending = false;
           addAppLog('[tunnel] Windows exit: $stopped', level: LogLevel.error);
           return false;
         }
         GlobalState.activeNodeName.value = '';
         return true;
+      }
+      if ((Platform.isLinux || Platform.isMacOS) &&
+          call.method == 'prepareDesktopQuit') {
+        _desktopQuitPending = true;
+        var ready = false;
+        try {
+          ready = await _runSerializedConnectionOp(() async {
+            final node = GlobalState.activeNodeName.value.trim();
+            final bool tunnelRunning;
+            final bool proxyRunning;
+            if (Platform.isLinux) {
+              final desktop = await getDesktopRuntimeSnapshot();
+              tunnelRunning = desktop.tunnelInterfaceUp ||
+                  desktop.defaultRouteThroughTunnel ||
+                  (isTunMode && (desktop.running || node.isNotEmpty));
+              proxyRunning = desktop.running && !tunnelRunning;
+            } else {
+              final tunnel = await getPacketTunnelStatus();
+              tunnelRunning = packetTunnelOccupiesVpnSlot(
+                      status: tunnel.status, lastError: tunnel.lastError) ||
+                  (node.isNotEmpty && isTunMode);
+              proxyRunning = false;
+            }
+            final String result;
+            if (tunnelRunning) {
+              result = await _stopNodeForTunnelInternal();
+            } else if (node.isNotEmpty) {
+              result = await _stopNodeServiceInternal(node);
+            } else if (proxyRunning) {
+              final stopped = stopXray();
+              if (!isStopAccepted(stopped)) {
+                addAppLog('[desktop] Quit: $stopped', level: LogLevel.error);
+                return false;
+              }
+              final proxy =
+                  await _invokeLinuxDesktopCommand('clearSystemProxy');
+              result =
+                  proxy['ok'] == true ? stopped : 'system proxy cleanup failed';
+            } else {
+              return true;
+            }
+            if (!isStopAccepted(result)) {
+              addAppLog('[desktop] Quit: $result', level: LogLevel.error);
+              return false;
+            }
+            GlobalState.activeNodeName.value = '';
+            return true;
+          });
+          return ready;
+        } finally {
+          if (!ready) _desktopQuitPending = false;
+        }
       }
       if (call.method == 'nativeMenuAction') {
         final args = (call.arguments as Map?)?.cast<Object?, Object?>() ??

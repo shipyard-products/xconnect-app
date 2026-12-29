@@ -77,9 +77,10 @@ Linux bundle 使用 origin-relative `RPATH` 加载随包提供的 Go bridge；�
 
 安装包依赖 `pkexec`/`polkit`、`iproute` 和 `libcap`（Debian/Ubuntu 上为
 `libcap2-bin`）。Ubuntu 26.04 直接提供 `pkexec` 与 `polkitd`，旧版 Ubuntu
-仍可通过 `policykit-1` 兼容依赖安装。在 GNOME 或 KDE 会话中，首次启动会经
-polkit 验证桌面隧道运行条件；连接状态只有在 `xconnect-tun0` 已启动且默认
-路由就绪后才会变为“已连接”。
+仍可通过 `policykit-1` 兼容依赖安装。从 GNOME 或 KDE 应用菜单以普通用户启动
+后，在连接 System Tunnel 时由桌面 Polkit 认证代理显示授权对话框。应用会先
+检查进程的有效网络能力，再调用安装包部署的 helper。取消授权后可重新连接。
+连接状态在 `xconnect-tun0` 已启动且默认路由就绪后才变为“已连接”。
 
 完整 System Tunnel 集成需要安装 `.deb` 或 `.rpm` 包。安装脚本会部署
 `/usr/libexec/xconnect/xconnect-net-helper`、polkit policy，并为主程序授予最小
