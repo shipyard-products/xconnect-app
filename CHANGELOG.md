@@ -1,5 +1,9 @@
 # Unreleased
 
+## 1.2.2+57
+
+- Package the self-contained single-file `xconnect-linux.AppImage` inside `xconnect-linux-x64-{tag}.tar.gz` with full ELF/SquashFS/provenance verification (#439).
+
 ## 1.2.2+56
 
 - Rename synced CDN/matrix release packages to include the release tag (`xconnect-{tag}.dmg`, `xconnect-{tag}.ipa`, `xconnect-{tag}.apk`, `xconnect-windows-{tag}.msi`, `xconnect-windows-{tag}.zip`, `xconnect-linux-amd64-{tag}.deb`, `xconnect-linux-x86_64-{tag}.rpm`, `xconnect-linux-x64-{tag}.tar.gz`).
