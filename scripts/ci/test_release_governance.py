@@ -1443,6 +1443,44 @@ class ReleaseGovernanceTests(unittest.TestCase):
                 [],
             )
 
+            # 4b. Single-binary AppImage wrapped inside tar.gz validates via _verify_appimage_blob
+            ai_tar_ok = tmp_path / "xconnect-linux-x64.tar.gz"
+            with tarfile.open(ai_tar_ok, "w:gz") as tf:
+                payload = b"\x7fELF" + (b"\x00" * 16) + b"hsqs" + (b"\x00" * 32)
+                ti = tarfile.TarInfo("xconnect-linux.AppImage")
+                ti.size = len(payload)
+                ti.mode = 0o755
+                tf.addfile(ti, io.BytesIO(payload))
+            self.assertEqual(
+                vrp._verify_linux_artifact(
+                    artifact=ai_tar_ok,
+                    fmt="tar.gz",
+                    arch="x64",
+                    variant="linux-x64-glibc-ubuntu2204",
+                    version_map=vrp.compute_platform_version_map(self.app_version, self.build_number),
+                    upstream_files=upstream_lin_map,
+                    allowed_diffs=["outer-wrapper", "linux-desktop-integration"],
+                ),
+                [],
+            )
+            ai_tar_bad = tmp_path / "xconnect-linux-x64-bad.tar.gz"
+            with tarfile.open(ai_tar_bad, "w:gz") as tf:
+                bad_payload = b"NOT_AN_ELF"
+                ti = tarfile.TarInfo("xconnect-linux.AppImage")
+                ti.size = len(bad_payload)
+                ti.mode = 0o755
+                tf.addfile(ti, io.BytesIO(bad_payload))
+            bad_errs = vrp._verify_linux_artifact(
+                artifact=ai_tar_bad,
+                fmt="tar.gz",
+                arch="x64",
+                variant="linux-x64-glibc-ubuntu2204",
+                version_map=vrp.compute_platform_version_map(self.app_version, self.build_number),
+                upstream_files=upstream_lin_map,
+                allowed_diffs=["outer-wrapper", "linux-desktop-integration"],
+            )
+            self.assertTrue(any("lacks ELF header" in e for e in bad_errs), msg=bad_errs)
+
             # 5a. macOS ditto ZIP with __MACOSX/* and nested PacketTunnel embedded.provisionprofile PASSES
             mac_base = _make_macos_core_files(self.app_version, self.build_number)
             mac_dir = tmp_path / "mac-ditto.app"

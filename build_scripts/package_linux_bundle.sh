@@ -10,7 +10,7 @@ RUNTIME_BUNDLE_DIR="${LINUX_RUNTIME_BUNDLE_DIR:-}"
 PAYLOAD_MANIFEST="${LINUX_PAYLOAD_MANIFEST:-}"
 OUTPUT_DIR=""
 APPIMAGE_DIR=""
-FORMATS="zip,tar.gz,appimage"
+FORMATS="zip,appimage,tar.gz"
 
 usage() {
   cat <<'EOF'
@@ -192,28 +192,57 @@ OUTPUT_ZIP="$OUTPUT_DIR/xconnect-linux.zip"
 OUTPUT_TAR="$OUTPUT_DIR/xconnect-linux-${ARCH}.tar.gz"
 APPIMAGE_OUTPUT="$APPIMAGE_DIR/xconnect-linux.AppImage"
 
-IFS=',' read -r -a FORMAT_LIST <<< "$FORMATS"
+IFS=',' read -r -a RAW_FORMAT_LIST <<< "$FORMATS"
+FORMAT_LIST=()
+HAS_TAR="false"
+HAS_APPIMAGE="false"
+for raw_fmt in "${RAW_FORMAT_LIST[@]}"; do
+  norm_fmt="$(printf '%s' "$raw_fmt" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+  [[ -z "$norm_fmt" ]] && continue
+  if [[ "$norm_fmt" == "tar.gz" || "$norm_fmt" == "tgz" ]]; then
+    HAS_TAR="true"
+  elif [[ "$norm_fmt" == "appimage" ]]; then
+    HAS_APPIMAGE="true"
+    FORMAT_LIST+=("$norm_fmt")
+  else
+    FORMAT_LIST+=("$norm_fmt")
+  fi
+done
+# Ensure AppImage is built before wrapping it into the single-binary tar.gz.
+if [[ "$HAS_TAR" == "true" ]]; then
+  FORMAT_LIST+=("tar.gz")
+fi
+
 for fmt in "${FORMAT_LIST[@]}"; do
-  fmt="$(printf '%s' "$fmt" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
-  [[ -z "$fmt" ]] && continue
   case "$fmt" in
     tar.gz|tgz)
-      echo ">>> Packaging Linux tar.gz from immutable runtime bundle..."
+      if [[ ! -s "$APPIMAGE_OUTPUT" ]]; then
+        echo "Missing AppImage required to build single-binary Linux tar.gz: $APPIMAGE_OUTPUT (include 'appimage' in --formats or build it first)" >&2
+        exit 1
+      fi
+      chmod +x "$APPIMAGE_OUTPUT"
+      echo ">>> Packaging Linux single-binary AppImage tar.gz ($APPIMAGE_OUTPUT -> $OUTPUT_TAR)..."
       rm -f "$OUTPUT_TAR"
-      tar -czf "$OUTPUT_TAR" -C "$RUNTIME_BUNDLE_DIR" .
-      python3 - "$OUTPUT_TAR" <<'PY'
+      tar -czf "$OUTPUT_TAR" -C "$APPIMAGE_DIR" "$(basename "$APPIMAGE_OUTPUT")"
+      python3 - "$OUTPUT_TAR" "$(basename "$APPIMAGE_OUTPUT")" <<'PY'
 import sys, tarfile
+expected_name = sys.argv[2]
 with tarfile.open(sys.argv[1], "r:gz") as tf:
-    names = {m.name.lstrip("./") for m in tf.getmembers() if m.isfile()}
-for req in ("xconnect", "lib/libgo_native_bridge.so", "lib/libflutter_linux_gtk.so", "lib/libapp.so", "data/icudtl.dat"):
-    if req not in names:
-        raise SystemExit(f"Missing required payload in Linux tar.gz: {req}")
-for name in names:
-    if name.lower().endswith((".zip", ".tar.gz", ".deb", ".rpm", ".appimage")):
-        raise SystemExit(f"Unexpected nested package in Linux tar.gz: {name}")
+    members = [m for m in tf.getmembers() if m.isfile()]
+    names = [m.name.lstrip("./") for m in members]
+    if names != [expected_name]:
+        raise SystemExit(f"Expected single AppImage '{expected_name}' in Linux tar.gz, got: {names}")
+    member = members[0]
+    if (member.mode & 0o111) == 0:
+        raise SystemExit(f"Packaged AppImage '{expected_name}' is missing executable bit (mode={oct(member.mode)})")
+    blob = tf.extractfile(member).read()
+    if not blob.startswith(b"\x7fELF"):
+        raise SystemExit(f"Packaged AppImage '{expected_name}' lacks ELF header")
+    if b"hsqs" not in blob:
+        raise SystemExit(f"Packaged AppImage '{expected_name}' lacks SquashFS payload signature ('hsqs')")
 PY
-      record_and_verify_provenance "$OUTPUT_TAR" tar.gz outer-wrapper
-      echo ">>> Packaged and verified: $OUTPUT_TAR"
+      record_and_verify_provenance "$OUTPUT_TAR" tar.gz outer-wrapper linux-desktop-integration
+      echo ">>> Packaged and verified single-binary AppImage tar.gz: $OUTPUT_TAR"
       ;;
 
     zip)
@@ -322,6 +351,7 @@ EOF
 
       rm -f "$APPIMAGE_OUTPUT"
       mv "$GENERATED_APPIMAGE" "$APPIMAGE_OUTPUT"
+      chmod +x "$APPIMAGE_OUTPUT"
       rm -rf "$APPIMAGE_TMP_DIR"
       record_and_verify_provenance "$APPIMAGE_OUTPUT" appimage outer-wrapper linux-desktop-integration
       echo ">>> AppImage build complete: $APPIMAGE_OUTPUT"

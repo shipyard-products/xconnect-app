@@ -52,7 +52,7 @@ case "$platform" in
       --arch "$arch" \
       --runtime-bundle-dir "$linux_runtime_dir" \
       --payload-manifest "$linux_payload_manifest" \
-      --formats zip,tar.gz,appimage
+      --formats zip,appimage,tar.gz
 
     if ! command -v nfpm >/dev/null 2>&1; then
       go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.43.3
