@@ -15,7 +15,6 @@ package main
 static GtkWindow* trayWindow = NULL;
 static gboolean trayInitialized = FALSE;
 static gboolean trayWindowHidden = FALSE;
-static gboolean trayQuitRequested = FALSE;
 static GDBusConnection* notifierBus = NULL;
 
 static gboolean restoreTrayWindow(gpointer unused) {
@@ -77,7 +76,6 @@ static gboolean trayWindowStateEvent(GtkWidget* widget,
 // desktop task list instead of becoming invisible.
 static gboolean trayWindowDeleteEvent(GtkWidget* widget,
                                      GdkEvent* event, gpointer unused) {
-    if (trayQuitRequested) return FALSE;
     if (trayHostPresent()) {
         gtk_widget_hide(widget);
         trayWindowHidden = TRUE;
@@ -124,8 +122,10 @@ static gboolean enableTrayWindowHiding(gpointer unused) {
 
 static gboolean closeTrayWindow(gpointer unused) {
     if (trayWindow != NULL) {
-        trayQuitRequested = TRUE;
-        gtk_window_close(trayWindow);
+        GtkApplication* app = gtk_window_get_application(trayWindow);
+        if (app != NULL) {
+            g_action_group_activate_action(G_ACTION_GROUP(app), "quit", NULL);
+        }
     }
     return G_SOURCE_REMOVE;
 }
@@ -149,8 +149,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 	"unsafe"
 
@@ -280,21 +282,40 @@ func linuxProxySnapshotPath() string {
 }
 
 func linuxTunnelHelperPath() string {
-	candidates := []string{
-		"/usr/libexec/xconnect/xconnect-net-helper",
-		filepath.Join(filepath.Dir(os.Args[0]), "xconnect-net-helper"),
-		filepath.Join(filepath.Dir(os.Args[0]), "..", "libexec", "xconnect", "xconnect-net-helper"),
-		"scripts/linux/xconnect-net-helper",
+	const helper = "/usr/libexec/xconnect/xconnect-net-helper"
+	info, err := os.Lstat(helper)
+	if err != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0022 != 0 ||
+		info.Mode().Perm()&0100 == 0 {
+		return ""
 	}
-	for _, candidate := range candidates {
-		if candidate == "" {
-			continue
-		}
-		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
-			return candidate
+	if stat, ok := info.Sys().(*syscall.Stat_t); !ok || stat.Uid != 0 {
+		return ""
+	}
+	return helper
+}
+
+func linuxTunnelPrivilegeError() error {
+	if linuxTunnelHelperPath() == "" {
+		return errors.New("linux_tunnel_helper_missing: install the XConnect RPM or DEB")
+	}
+	if _, err := os.Stat("/usr/bin/pkexec"); err != nil {
+		return errors.New("linux_polkit_missing: pkexec is unavailable")
+	}
+	status, err := os.ReadFile("/proc/self/status")
+	if err != nil {
+		return errors.New("linux_tunnel_capability_unknown: cannot read process capabilities")
+	}
+	for _, line := range strings.Split(string(status), "\n") {
+		if value, ok := strings.CutPrefix(line, "CapEff:"); ok {
+			mask, parseErr := strconv.ParseUint(strings.TrimSpace(value), 16, 64)
+			const capNetAdmin = 1 << 12
+			if parseErr == nil && mask&capNetAdmin != 0 {
+				return nil
+			}
+			break
 		}
 	}
-	return ""
+	return errors.New("linux_tunnel_capability_missing: launch the installed XConnect RPM or DEB")
 }
 
 func notifyDesktop(title, body string) error {
@@ -528,20 +549,29 @@ func defaultIfEmpty(value string, fallback string) string {
 func handleTunnelHelper(action string, mode string) (string, error) {
 	helper := linuxTunnelHelperPath()
 	if helper == "" {
-		return "", errors.New("xconnect-net-helper not found")
+		return "", errors.New("linux_tunnel_helper_missing: install the XConnect RPM or DEB")
 	}
-	if _, err := exec.LookPath("pkexec"); err != nil {
-		return helper, errors.New("pkexec not found")
+	if mode == "" {
+		mode = "tun"
 	}
-	args := []string{helper, action}
-	if mode != "" {
-		args = append(args, "--mode", mode)
+	output, err := runOutput("/usr/bin/pkexec", "--disable-internal-agent",
+		helper, action, "--mode", mode)
+	if err == nil {
+		return helper, nil
 	}
-	output, err := runOutput("pkexec", args...)
-	if err != nil {
-		return helper, errors.New(strings.TrimSpace(output))
+	var exitErr *exec.ExitError
+	if errors.As(err, &exitErr) {
+		switch exitErr.ExitCode() {
+		case 126:
+			return helper, errors.New("linux_tunnel_auth_cancelled")
+		case 127:
+			return helper, errors.New("linux_tunnel_auth_unavailable: " + output)
+		}
 	}
-	return helper, nil
+	if output != "" {
+		return helper, errors.New(output)
+	}
+	return helper, err
 }
 
 //export DesktopIntegrationCommand
@@ -562,7 +592,7 @@ func DesktopIntegrationCommand(requestC *C.char) *C.char {
 
 	switch req.Action {
 	case "getDesktopEnvironment":
-		resp.PrivilegeReady = linuxTunnelHelperPath() != ""
+		resp.PrivilegeReady = linuxTunnelPrivilegeError() == nil
 	case "setSystemProxy":
 		if err := setLinuxProxy(true); err != nil {
 			resp.OK = false
@@ -588,16 +618,10 @@ func DesktopIntegrationCommand(requestC *C.char) *C.char {
 	case "isAutostartEnabled":
 		resp.Message = "autostart status loaded"
 	case "ensureTunnelPrivileges":
-		helper := linuxTunnelHelperPath()
-		resp.HelperPath = helper
-		if helper == "" {
+		resp.HelperPath = linuxTunnelHelperPath()
+		if err := linuxTunnelPrivilegeError(); err != nil {
 			resp.OK = false
-			resp.Message = "xconnect-net-helper not found"
-			break
-		}
-		if _, err := exec.LookPath("pkexec"); err != nil {
-			resp.OK = false
-			resp.Message = "pkexec not found"
+			resp.Message = err.Error()
 			break
 		}
 		resp.PrivilegeReady = true
@@ -849,7 +873,6 @@ func InitializeLinuxTrayOnMainThread() {
 					C.scheduleTrayShow()
 				case <-mQuit.ClickedCh:
 					C.scheduleTrayClose()
-					return
 				}
 			}
 		}()

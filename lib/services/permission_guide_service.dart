@@ -71,9 +71,12 @@ class PermissionGuideService {
       return false;
     }
     if (Platform.isLinux) {
+      final failure = (failureMessage ?? '').toLowerCase();
       return looksLikePacketTunnelPermissionDenied(failureMessage) ||
-          (failureMessage ?? '').toLowerCase().contains('pkexec') ||
-          (failureMessage ?? '').toLowerCase().contains('helper');
+          failure.contains('pkexec') ||
+          failure.contains('helper') ||
+          failure.contains('linux_tunnel_capability_') ||
+          failure.contains('linux_tunnel_auth_unavailable');
     }
     if (looksLikePacketTunnelPermissionDenied(failureMessage)) {
       return true;

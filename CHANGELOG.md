@@ -1,5 +1,9 @@
 # Unreleased
 
+- Add an in-window Quit action and Ctrl+Q on Linux, and route KDE tray Quit through the same connection cleanup.
+- Run Linux Polkit authorization off the UI thread, report cancellation and missing authorization prerequisites, and restrict elevation to the installed tunnel helper.
+- Restore the Windows notification icon after Explorer restarts and use one cleanup path for menu bar, Dock, and Command-Q exit on macOS.
+
 ## 1.2.2+57
 
 - Package the self-contained single-file `xconnect-linux.AppImage` inside `xconnect-linux-x64-{tag}.tar.gz` with full ELF/SquashFS/provenance verification (#439).

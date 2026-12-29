@@ -1,21 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ACTION="${1:-}"
-shift || true
+if [[ $# != 3 || ( "$1" != start && "$1" != stop ) ||
+      "$2" != --mode || "$3" != tun ]]; then
+  echo "usage: $0 <start|stop> --mode tun" >&2
+  exit 1
+fi
 
-MODE="tun"
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --mode)
-      MODE="${2:-tun}"
-      shift 2
-      ;;
-    *)
-      shift
-      ;;
-  esac
-done
+ACTION="$1"
+MODE="$3"
 
 STATE_DIR="/run/xconnect"
 STATE_FILE="${STATE_DIR}/net-helper.env"
@@ -39,19 +32,8 @@ MODE=${MODE}
 EOF
 }
 
-restore_dns() {
-  if command -v resolvectl >/dev/null 2>&1 && [[ -n "${DEFAULT_IFACE:-}" ]]; then
-    resolvectl revert "$DEFAULT_IFACE" >/dev/null 2>&1 || true
-  fi
-}
-
 case "$ACTION" in
   start)
-    if [[ "${MODE}" != "tun" ]]; then
-      echo "unsupported mode: ${MODE}" >&2
-      exit 1
-    fi
-
     DEFAULT_IFACE="$(detect_default_iface)"
     if [[ -z "$DEFAULT_IFACE" ]]; then
       echo "failed to detect default interface" >&2
@@ -70,10 +52,6 @@ case "$ACTION" in
     echo "tunnel helper started"
     ;;
   stop)
-    if [[ -f "$STATE_FILE" ]]; then
-      # shellcheck disable=SC1090
-      source "$STATE_FILE"
-    fi
     # The Xray runtime removes its own interface and routes. Keep this path
     # idempotent for a failed startup before the interface was created.
     rm -f "$STATE_FILE"

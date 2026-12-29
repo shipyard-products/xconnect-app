@@ -97,7 +97,8 @@ bool FlutterWindow::OnCreate() {
   nid_.uCallbackMessage = kTrayMessage;
   nid_.hIcon = LoadIcon(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDI_APP_ICON));
   lstrcpyW(nid_.szTip, L"xconnect");
-  Shell_NotifyIcon(NIM_ADD, &nid_);
+  taskbar_created_message_ = RegisterWindowMessageW(L"TaskbarCreated");
+  tray_available_ = Shell_NotifyIcon(NIM_ADD, &nid_) != FALSE;
 
   RECT frame = GetClientArea();
 
@@ -428,6 +429,14 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (taskbar_created_message_ != 0 &&
+      message == taskbar_created_message_) {
+    tray_available_ = Shell_NotifyIcon(NIM_ADD, &nid_) != FALSE;
+    if (!tray_available_ && !IsWindowVisible(hwnd)) {
+      ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
+    }
+    return 0;
+  }
   if (message == WM_CLOSE) {
     RequestQuit(hwnd);
     return 0;
@@ -482,7 +491,7 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       }
       return 0;
     case WM_SIZE:
-      if (wparam == SIZE_MINIMIZED) {
+      if (wparam == SIZE_MINIMIZED && tray_available_) {
         ShowWindow(hwnd, SW_HIDE);
         return 0;
       }
